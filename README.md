@@ -1,0 +1,25 @@
+# Shelfwise
+
+A modern, ad-free home for your reading life — track what you read, rate and review books, follow other readers, and discover your next book by genre, mood and what's trending.
+
+Inspired by Goodreads, StoryGraph and Letterboxd, with a cover-first, mobile-first design.
+
+> **Status:** early development. See the [roadmap](docs/ROADMAP.md).
+
+## Planned features
+
+- Book pages with cover, synopsis, average rating and reviews
+- Half-star ratings (0.5–5) and reviews with spoiler tags
+- Personal shelves: Want to Read, Currently Reading, Read
+- Search and discovery: genres, moods, top rated, trending
+- Public profiles with reading statistics and a yearly *Year in Books*
+- Follow readers, activity feed, likes on reviews
+- Installable as a PWA
+
+## Configuration
+
+Secrets (API keys, credentials) live only in a local `.env` file, which is git-ignored. Copy `.env.example` to `.env` and fill in your values.
+
+## License
+
+Shelfwise is free software licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). If you run a modified version as a network service, you must make its source code available to its users.
