@@ -12,7 +12,7 @@ Inspired by Goodreads, StoryGraph and Letterboxd, with a cover-first, mobile-fir
 - Half-star ratings (0.5–5) and reviews with spoiler tags
 - Personal shelves: Want to Read, Currently Reading, Read
 - Search and discovery: genres, moods, top rated, trending
-- Public profiles with reading statistics and a yearly *Year in Books*
+- Public profiles with reading statistics and a yearly _Year in Books_
 - Follow readers, activity feed, likes on reviews
 - Installable as a PWA
 
