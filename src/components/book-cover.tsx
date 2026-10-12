@@ -1,18 +1,20 @@
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import type { Book } from "@data/books";
 import { cn } from "@/lib/utils";
 
 type BookCoverProps = {
   book: Book;
   className?: string;
+  style?: CSSProperties;
 };
 
 /**
  * Placeholder cover drawn from the book's palette. Text scales with the
  * cover width through container query units.
  */
-export function BookCover({ book, className }: BookCoverProps) {
-  const t = useTranslations("Prototype.common");
+export function BookCover({ book, className, style }: BookCoverProps) {
+  const t = useTranslations("Common");
   const { background, foreground, accent, motif } = book.cover;
   const author = book.authors.join(", ");
 
@@ -24,7 +26,7 @@ export function BookCover({ book, className }: BookCoverProps) {
         "@container relative aspect-[2/3] overflow-hidden select-none",
         className,
       )}
-      style={{ backgroundColor: background, color: foreground }}
+      style={{ ...style, backgroundColor: background, color: foreground }}
     >
       <CoverMotif motif={motif} accent={accent} />
       <div

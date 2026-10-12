@@ -1,16 +1,20 @@
-# Shelfwise Design Directions
+# Shelfwise Design
 
-This document proposes three visual directions for Shelfwise. Each one is built as a working home page so the directions can be compared side by side on a phone and on a desktop, in light and dark mode:
+## Decision: Marquee
 
-| Direction | Route | One-line pitch |
+**Shelfwise uses direction 1, Marquee.** Its tokens and fonts are the global theme in `src/app/globals.css` and the home page at `/en` is built with it. Use the Marquee section below as the reference for every new page.
+
+Three directions were explored, each built as a working home page and compared on phone and desktop in light and dark mode:
+
+| Direction | One-line pitch | Status |
 |---|---|---|
-| 1. Marquee | `/en/prototype/1` | Covers on a night-blue stage, lit like a cinema. |
-| 2. Zine | `/en/prototype/2` | A loud, sticker-covered scrapbook made for sharing. |
-| 3. Reading Room | `/en/prototype/3` | A quiet room with real shelves, where you browse by mood. |
+| 1. Marquee | Covers on a night-blue stage, lit like a cinema. | **Chosen** |
+| 2. Zine | A loud, sticker-covered scrapbook made for sharing. | Not chosen |
+| 3. Reading Room | A quiet room with real shelves, where you browse by mood. | Not chosen |
+
+Marquee was chosen because it fits the cover-first principle best: the covers bring the color and the interface steps back. It also gives the product the clearest "Letterboxd for books" identity. The prototypes of all three directions are kept in the git history (commit `0cfeb03`, routes `/en/prototype/1`, `/2` and `/3`). Ideas from the other two can still be reused where they fit, for example Reading Room's mood picker on a discovery page or Zine's stickers on Year in Books share cards.
 
 All three follow the same product principles from the [roadmap](ROADMAP.md): covers first, mobile-first, fast, discovery by feel, WCAG 2.1 AA. They differ in how loud the interface is, how it treats a book cover, and which part of the home page carries the identity.
-
-The prototypes share one content model (`data/books.ts`) and one component contract. Each direction only swaps design tokens (CSS variables scoped to a wrapper class), fonts and card components, so whichever direction is chosen can be promoted to the global theme in `src/app/globals.css` with little rework.
 
 ---
 
@@ -26,6 +30,8 @@ The prototypes share one content model (`data/books.ts`) and one component contr
 
 ## 1. Marquee
 
+**Status: chosen.** These are the global tokens.
+
 **Mood:** cinematic, immersive, confident. Opening Shelfwise should feel like walking into a lit theater lobby where the posters are book covers. The interface is a dark velvet backdrop and covers get all the attention. This is the closest of the three to the "Letterboxd for books" positioning.
 
 **Memorable element:** an oversized hero where a tilted wall of covers slides slowly behind the headline, followed by large horizontal rails (Trending, Top rated) that scroll by swipe on mobile.
@@ -39,7 +45,7 @@ The prototypes share one content model (`data/books.ts`) and one component contr
 | `foreground` | `#141737` | `#ECEEFB` | Text |
 | `muted-foreground` | `#5A5F84` | `#A3A8CF` | Secondary text |
 | `primary` | `#2D3488` ink blue | `#F4C152` marquee gold | Buttons, links |
-| `highlight` | `#C98A0E` deep gold | `#F4C152` | Stars, ratings |
+| `highlight` | `#A86F00` deep gold | `#F4C152` | Stars, ratings |
 | `border` | `#DDE0EF` | `#2B3060` | Hairlines |
 
 Dark mode is the flagship look. Light mode keeps the same ink blue and swaps the gold for a deeper shade to keep AA contrast on white.
@@ -157,9 +163,10 @@ Dark mode is meant for reading at night: low contrast between surfaces, no pure 
 
 The directions can be mixed. For example, Reading Room's typography with Marquee's rails, or Zine's stickers kept only for Year in Books and share cards.
 
-## How the prototypes are built
+## How it is built
 
-- `data/books.ts`: 20 mock books with fields that mirror Google Books (`industryIdentifiers`, `categories`, `pageCount`, `imageLinks`) plus Shelfwise fields (ratings, moods, pace, 7-day activity).
-- Covers are placeholders drawn in the browser from each book's palette, so the prototypes work offline and every direction can style them its own way. `imageLinks.thumbnail` holds a placeholder URL where the real cover URL will go.
-- Each direction lives in `src/app/[locale]/prototype/<n>/` with its own fonts and a token class (`.theme-marquee`, `.theme-zine`, `.theme-reading-room`) that overrides the shadcn/ui CSS variables.
-- The theme toggle switches the `dark` class on `<html>` and stores the choice in `localStorage`.
+- `src/app/globals.css` holds the Marquee tokens as shadcn/ui CSS variables (`:root` for light, `.dark` for dark), plus `highlight` (stars and ratings) and `shelf`. Use the utilities (`bg-background`, `text-primary`, `text-highlight`, ...) instead of raw colors.
+- Fonts are loaded in `src/app/[locale]/layout.tsx`: Instrument Sans is `font-sans` and Bricolage Grotesque is `font-display` (also `font-heading`).
+- `data/books.ts` holds 20 mock books with fields that mirror Google Books (`industryIdentifiers`, `categories`, `pageCount`, `imageLinks`) plus Shelfwise fields (ratings, moods, pace, 7-day activity).
+- Covers are placeholders drawn in the browser from each book's palette (`src/components/book-cover.tsx`), so the prototype works offline. `imageLinks.thumbnail` holds a placeholder URL where the real cover URL will go.
+- The theme toggle switches the `dark` class on `<html>` and stores the choice in `localStorage`. An inline script applies it before the first paint.

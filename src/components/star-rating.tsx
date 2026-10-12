@@ -16,7 +16,7 @@ export function StarRating({
   starClassName,
   showValue = true,
 }: StarRatingProps) {
-  const t = useTranslations("Prototype.common");
+  const t = useTranslations("Common");
   const format = useFormatter();
   const rating = format.number(value, {
     minimumFractionDigits: 1,

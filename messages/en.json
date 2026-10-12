@@ -3,107 +3,72 @@
     "title": "Shelfwise",
     "description": "Track what you read, rate it and share it with other readers."
   },
-  "Home": {
-    "placeholder": "Shelfwise is under construction."
+  "Common": {
+    "brand": "Shelfwise",
+    "home": "Shelfwise home",
+    "search": "Search",
+    "signIn": "Sign in",
+    "signUp": "Create free account",
+    "seeAll": "See all",
+    "rating": "Rated {rating} out of 5",
+    "bookCount": "{count, plural, one {# book} other {# books}}",
+    "rank": "Number {rank}",
+    "coverAlt": "Cover of {title} by {author}"
   },
-  "Prototype": {
-    "metaTitle": "Design direction {number}: {name}",
-    "switcher": {
-      "label": "Design directions",
-      "option": "Direction {number}: {name}"
-    },
-    "theme": {
-      "toLight": "Switch to light theme",
-      "toDark": "Switch to dark theme"
-    },
-    "nav": {
-      "label": "Main",
-      "discover": "Discover",
-      "trending": "Trending",
-      "topRated": "Top rated",
-      "genres": "Genres",
-      "moods": "Moods"
-    },
-    "common": {
-      "brand": "Shelfwise",
-      "home": "Shelfwise home",
-      "search": "Search",
-      "searchPlaceholder": "Title, author or ISBN",
-      "signIn": "Sign in",
-      "signUp": "Create free account",
-      "seeAll": "See all",
-      "trending": "Trending this week",
-      "trendingHint": "Most shelved and rated in the last 7 days.",
-      "topRated": "Top rated",
-      "topRatedHint": "Averages weighted by how many people rated each book.",
-      "byGenre": "Browse by genre",
-      "byMood": "Browse by mood",
-      "rating": "Rated {rating} out of 5",
-      "ratingsCount": "{count, plural, one {# rating} other {# ratings}}",
-      "bookCount": "{count, plural, one {# book} other {# books}}",
-      "weeklyActivity": "{count} readers this week",
-      "rank": "Number {rank}",
-      "coverAlt": "Cover of {title} by {author}",
-      "pages": "{count} pages",
-      "wantToRead": "Want to read",
-      "wantToReadBook": "Want to read {title}",
-      "onShelf": "On your shelf",
-      "noAds": "No ads, ever.",
-      "openSource": "Open source under AGPL-3.0",
-      "sourceCode": "Source code",
-      "prototypeNote": "Visual prototype with sample data."
-    },
-    "genres": {
-      "science-fiction": "Science fiction",
-      "fantasy": "Fantasy",
-      "literary-fiction": "Literary fiction",
-      "contemporary": "Contemporary",
-      "historical-fiction": "Historical fiction",
-      "thriller": "Thriller",
-      "mystery": "Mystery",
-      "romance": "Romance",
-      "horror": "Horror",
-      "memoir": "Memoir",
-      "history": "History",
-      "self-help": "Self-help"
-    },
-    "moods": {
-      "adventurous": "Adventurous",
-      "dark": "Dark",
-      "emotional": "Emotional",
-      "funny": "Funny",
-      "hopeful": "Hopeful",
-      "mysterious": "Mysterious",
-      "reflective": "Reflective",
-      "tense": "Tense"
-    },
-    "marquee": {
-      "name": "Marquee",
-      "heroTitle": "Every book you read, up in lights.",
-      "heroBody": "Log your reading, rate in half stars and see what everyone is opening next. Free, fast and without ads.",
-      "heroCta": "Start your shelf",
-      "heroSecondary": "See what's trending",
-      "ctaTitle": "Your reading life deserves a better stage.",
-      "ctaBody": "Shelves, ratings, reviews and yearly stats. All free, all yours."
-    },
-    "zine": {
-      "name": "Zine",
-      "heroTitle": "Rate it. Shelf it. Show it off.",
-      "heroBody": "Half-star ratings, spicy reviews and a profile that looks like you. Follow readers you trust and steal their next read.",
-      "heroCta": "Make your shelf",
-      "pickVibe": "Pick a vibe",
-      "pickVibeHint": "Readers tag every book with how it feels.",
-      "ctaTitle": "Your shelf is your personality.",
-      "ctaBody": "Join free, import from Goodreads and post your Year in Books."
-    },
-    "readingRoom": {
-      "name": "Reading Room",
-      "heroTitle": "What do you feel like reading?",
-      "heroBody": "Choose a mood and we'll pull books from the shelf that readers say feel that way.",
-      "moodGroup": "Moods",
-      "moodResult": "{count, plural, =0 {No books tagged {mood} yet.} one {# book tagged {mood}} other {# books tagged {mood}}}",
-      "ctaTitle": "Keep a quiet record of everything you read.",
-      "ctaBody": "Shelves, reviews and reading stats, free for everyone and never interrupted by ads."
-    }
+  "Nav": {
+    "label": "Main",
+    "trending": "Trending",
+    "topRated": "Top rated",
+    "genres": "Genres",
+    "moods": "Moods"
+  },
+  "Theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "Home": {
+    "heroTitle": "Every book you read, up in lights.",
+    "heroBody": "Log your reading, rate in half stars and see what everyone is opening next. Free, fast and without ads.",
+    "heroCta": "Start your shelf",
+    "heroSecondary": "See what's trending",
+    "trending": "Trending this week",
+    "trendingHint": "Most shelved and rated in the last 7 days.",
+    "topRated": "Top rated",
+    "topRatedHint": "Averages weighted by how many people rated each book.",
+    "byGenre": "Browse by genre",
+    "byMood": "Browse by mood",
+    "ctaTitle": "Your reading life deserves a better stage.",
+    "ctaBody": "Shelves, ratings, reviews and yearly stats. All free, all yours."
+  },
+  "Footer": {
+    "tagline": "Your reading life, without the ads.",
+    "navLabel": "Footer",
+    "copyright": "© {year} Shelfwise",
+    "license": "AGPL-3.0",
+    "licenseLabel": "License: AGPL-3.0 (opens on GitHub)"
+  },
+  "Genres": {
+    "science-fiction": "Science fiction",
+    "fantasy": "Fantasy",
+    "literary-fiction": "Literary fiction",
+    "contemporary": "Contemporary",
+    "historical-fiction": "Historical fiction",
+    "thriller": "Thriller",
+    "mystery": "Mystery",
+    "romance": "Romance",
+    "horror": "Horror",
+    "memoir": "Memoir",
+    "history": "History",
+    "self-help": "Self-help"
+  },
+  "Moods": {
+    "adventurous": "Adventurous",
+    "dark": "Dark",
+    "emotional": "Emotional",
+    "funny": "Funny",
+    "hopeful": "Hopeful",
+    "mysterious": "Mysterious",
+    "reflective": "Reflective",
+    "tense": "Tense"
   }
 }

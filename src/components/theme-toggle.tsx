@@ -17,7 +17,7 @@ function subscribe(onChange: () => void) {
 const getIsDark = () => document.documentElement.classList.contains("dark");
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const t = useTranslations("Prototype.theme");
+  const t = useTranslations("Theme");
   const isDark = useSyncExternalStore(subscribe, getIsDark, () => false);
 
   function toggle() {
