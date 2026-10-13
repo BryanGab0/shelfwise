@@ -4,26 +4,39 @@ import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import type { Book, Genre } from "@/types";
 import { BookGrid } from "@/components/listing/book-grid";
-import { searchBooks, searchUsers } from "@/lib/search";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { search, type SearchResults } from "@/server/actions/search";
 import { ReaderList } from "./reader-list";
 import { SearchSuggestions } from "./search-suggestions";
 
 export const SEARCH_INPUT_ID = "search-input";
 
+/** Wait after the last keystroke before searching. */
+const SEARCH_DELAY_MS = 150;
+
+type SearchViewProps = {
+  /** Results for the query in the URL, rendered on the server. */
+  initial: SearchResults;
+  /** Shown for an empty field or a search with no hits. */
+  suggestions: { genres: Genre[]; trending: Book[] };
+};
+
 /**
  * Search field and results. The query lives in the URL (`?q=`) so a search can
- * be shared and survives going back. Results are filtered on the client while
- * the person types, using the mock catalog.
+ * be shared and survives going back. The server renders the results for the
+ * URL; while the person types, a Server Action fetches new ones and the
+ * previous results stay on screen until they arrive.
  */
-export function SearchView() {
+export function SearchView({ initial, suggestions }: SearchViewProps) {
   const t = useTranslations("Search");
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q") ?? "";
   const [query, setQuery] = useState(urlQuery);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [results, setResults] = useState(initial);
 
   // The field is ready to type in when the page opens.
   useEffect(() => {
@@ -48,8 +61,24 @@ export function SearchView() {
   }
 
   const term = query.trim();
-  const foundBooks = searchBooks(term);
-  const foundUsers = searchUsers(term);
+
+  // Fetch results for the new term; a slower, older response never replaces
+  // a newer one.
+  useEffect(() => {
+    if (!term || term === results.query) return;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const next = await search(term);
+      if (current) setResults(next);
+    }, SEARCH_DELAY_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [term, results.query]);
+
+  const foundBooks = term ? results.books : [];
+  const foundUsers = term ? results.readers : [];
   const hasResults = foundBooks.length > 0 || foundUsers.length > 0;
 
   let status = "";
@@ -113,7 +142,9 @@ export function SearchView() {
         {status}
       </p>
 
-      {!term && <SearchSuggestions heading={t("popularTitle")} />}
+      {!term && (
+        <SearchSuggestions heading={t("popularTitle")} {...suggestions} />
+      )}
 
       {term && !hasResults && (
         <div className="mt-10 text-center">
@@ -126,6 +157,7 @@ export function SearchView() {
           <SearchSuggestions
             heading={t("emptySuggestions")}
             className="text-left"
+            {...suggestions}
           />
         </div>
       )}
