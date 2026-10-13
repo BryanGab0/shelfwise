@@ -420,7 +420,7 @@ GitHub Actions on every pull request:
 7. `npm run build`.
 8. Playwright E2E and accessibility checks against the build. Reports and traces uploaded as artifacts on failure.
 9. License check that fails on licenses incompatible with AGPL-3.0.
-10. `npm audit --audit-level=high`.
+10. Dependency audit: fails on high or critical advisories. Advisories with no fix that only reach build tooling are accepted one by one, with the reason, in `scripts/audit.mjs`.
 
 On `main`: the same checks, then `prisma migrate deploy` on production and promotion of the Vercel deployment. Dependabot opens weekly update pull requests. Branch protection requires CI to pass before merging.
 

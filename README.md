@@ -16,6 +16,19 @@ Inspired by Goodreads, StoryGraph and Letterboxd, with a cover-first, mobile-fir
 - Follow readers, activity feed, likes on reviews
 - Installable as a PWA
 
+## Development
+
+Requires Node.js 24.
+
+```bash
+npm install
+npm run dev            # http://localhost:3000
+npm test               # unit tests (Vitest)
+npm run build
+npx playwright install chromium   # first time only
+npm run test:e2e       # end-to-end smoke tests (Playwright) against the build
+```
+
 ## Configuration
 
 Secrets (API keys, credentials) live only in a local `.env` file, which is git-ignored. Copy `.env.example` to `.env` and fill in your values.
