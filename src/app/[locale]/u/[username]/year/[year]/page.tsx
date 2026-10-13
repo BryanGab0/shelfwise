@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { hasLocale, useTranslations } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { use } from "react";
-import { getUserByUsername, users } from "@data/users";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PlusTeaser } from "@/components/plus-teaser";
@@ -19,16 +17,30 @@ import { TasteLists } from "@/components/year-in-books/taste-lists";
 import { Totals } from "@/components/year-in-books/totals";
 import { YearHero } from "@/components/year-in-books/year-hero";
 import { routing } from "@/i18n/routing";
-import { getUserShelves } from "@/lib/profile";
 import { container } from "@/lib/styles";
-import { firstName, getRecapYears, getYearInBooks } from "@/lib/year-in-books";
+import { firstName } from "@/lib/year-in-books";
+import {
+  getAllUsers,
+  getProfile,
+  getRecapCalendar,
+  getRecapYears,
+  getUserByUsername,
+  getUserShelves,
+  getYearInBooks,
+} from "@/server/queries";
 
 const plusFeatures = ["speed", "pace", "diversity", "compare"] as const;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const recaps = await Promise.all(
+    (await getAllUsers()).map(async (user) => ({
+      user,
+      years: await getRecapYears((await getUserShelves(user.id)).read),
+    })),
+  );
   return routing.locales.flatMap((locale) =>
-    users.flatMap((user) =>
-      getRecapYears(getUserShelves(user.id).read).map((year) => ({
+    recaps.flatMap(({ user, years }) =>
+      years.map((year) => ({
         locale,
         username: user.username,
         year: String(year),
@@ -37,22 +49,33 @@ export function generateStaticParams() {
   );
 }
 
-/** The reader and year from the URL, or a 404 when there is no recap. */
-function resolve(locale: string, username: string, year: string) {
-  const user = getUserByUsername(decodeURIComponent(username));
+/**
+ * The reader and year from the URL, or a 404 when there is no recap. The
+ * recap is built from the Read shelf, so it is not shown when the profile is
+ * private or the shelf is hidden.
+ */
+async function resolve(locale: string, username: string, year: string) {
+  const user = await getUserByUsername(decodeURIComponent(username));
   if (!hasLocale(routing.locales, locale) || !user) notFound();
-  const read = getUserShelves(user.id).read;
-  const years = getRecapYears(read);
+  const profile = await getProfile(user.id);
+  if (!profile?.access.shelves.includes("read")) notFound();
+  const read = (await getUserShelves(user.id)).read;
+  const years = await getRecapYears(read);
   const yearNumber = Number(year);
   if (!/^\d{4}$/.test(year) || !years.includes(yearNumber)) notFound();
-  return { locale, user, years, recap: getYearInBooks(user, read, yearNumber) };
+  return {
+    locale,
+    user,
+    years,
+    recap: await getYearInBooks(user, read, yearNumber),
+  };
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/u/[username]/year/[year]">): Promise<Metadata> {
   const { username, year, ...rest } = await params;
-  const { locale, user } = resolve(rest.locale, username, year);
+  const { locale, user } = await resolve(rest.locale, username, year);
   const t = await getTranslations({ locale, namespace: "YearInBooks" });
 
   return {
@@ -61,13 +84,20 @@ export async function generateMetadata({
   };
 }
 
-export default function YearInBooksPage({
+export default async function YearInBooksPage({
   params,
 }: PageProps<"/[locale]/u/[username]/year/[year]">) {
-  const p = use(params);
-  const { locale, user, years, recap } = resolve(p.locale, p.username, p.year);
+  const p = await params;
+  const { locale, user, years, recap } = await resolve(
+    p.locale,
+    p.username,
+    p.year,
+  );
   setRequestLocale(locale);
-  const t = useTranslations("YearInBooks");
+  const [t, { monthsLeftInYear }] = await Promise.all([
+    getTranslations("YearInBooks"),
+    getRecapCalendar(),
+  ]);
   const name = firstName(user);
   const period = recap.isCurrentYear ? "current" : "past";
   // A single book gets its own spotlight chapter right after the totals.
@@ -94,6 +124,7 @@ export default function YearInBooksPage({
                   done={recap.booksRead}
                   goal={recap.goal}
                   current={recap.isCurrentYear}
+                  monthsLeft={monthsLeftInYear}
                 />
               )}
             </Chapter>
