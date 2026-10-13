@@ -23,6 +23,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  // Leave the database as the seed made it, for the next file and for builds.
+  await seedMockData(prisma);
   await prisma.$disconnect();
 });
 
