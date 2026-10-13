@@ -61,9 +61,11 @@ The first milestone is a visual prototype. It has no backend: all data comes fro
 - [ ] Light and dark mode
 - [ ] Share images for books, reviews and Year in Books
 - [ ] Account deletion and data export
+- [ ] Pricing page for Shelfwise Plus, an optional supporter plan, with a waitlist until it opens
 
 ## Future
 
+- **Shelfwise Plus:** an optional supporter plan with advanced stats, profile customization, a supporter badge, private notes, advanced filters and early access. Everything in the MVP stays free, with no ads
 - **Social:** comments on reviews, collaborative lists, book clubs, mentions and notifications
 - **Reading log:** a detailed reading diary, re-reads, a "did not finish" shelf and custom shelves
 - **Stats:** advanced statistics and custom date ranges

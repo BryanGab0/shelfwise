@@ -28,7 +28,7 @@ export function ReaderList({ users }: { users: User[] }) {
                 <span className="truncate font-semibold">
                   {user.displayName}
                 </span>
-                {user.isPlus && <PlusBadge />}
+                {user.isPlus && <PlusBadge link={false} />}
               </span>
               <span className="block truncate text-sm text-muted-foreground">
                 @{user.username}

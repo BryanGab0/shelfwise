@@ -6,3 +6,6 @@ export const browseLinks = [
   { href: "/genres", key: "genres" },
   { href: "/moods", key: "moods" },
 ] as const;
+
+export const licenseUrl =
+  "https://github.com/BryanGab0/shelfwise/blob/main/LICENSE";

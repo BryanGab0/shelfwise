@@ -15,7 +15,8 @@
     "rank": "Number {rank}",
     "coverAlt": "Cover of {title} by {author}",
     "plusBadge": "Plus",
-    "plusBadgeLabel": "Shelfwise Plus supporter"
+    "plusBadgeLabel": "Shelfwise Plus supporter",
+    "plusLearnMore": "See Shelfwise Plus"
   },
   "Nav": {
     "label": "Main",
@@ -74,7 +75,8 @@
     "license": "AGPL-3.0",
     "licenseLabel": "License: AGPL-3.0 (opens on GitHub)",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "pricing": "Pricing"
   },
   "Genres": {
     "science-fiction": "Science fiction",
@@ -405,5 +407,105 @@
     "privacyS2Body": "To show your profile and activity, to recommend books and to keep the service secure. There are no ads.",
     "privacyS3Title": "Your choices",
     "privacyS3Body": "You can export or delete your data at any time from your account settings."
+  },
+  "Pricing": {
+    "metaTitle": "Pricing · Shelfwise",
+    "metaDescription": "Shelfwise is free forever, with no ads. Shelfwise Plus is an optional plan for readers who want to support the project.",
+    "eyebrow": "Pricing",
+    "title": "Free to read. Plus to support.",
+    "hint": "Everything you need to track, rate and share your reading is free forever, with no ads. Shelfwise Plus is an optional way to keep an independent, open-source project going.",
+    "promisesLabel": "Our promises",
+    "promises": {
+      "noAds": "No ads, ever",
+      "freeForever": "The essentials stay free",
+      "openSource": "Open source, AGPL-3.0"
+    },
+    "billingLabel": "Billing period",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "save": "Save {percent}",
+    "plansLabel": "Plans",
+    "freeName": "Free",
+    "freeTagline": "Everything essential, for every reader.",
+    "freePeriod": "forever",
+    "freeIncludes": "Included for everyone",
+    "freeCta": "Create free account",
+    "freeCtaSignedIn": "Go to your feed",
+    "plusName": "Plus",
+    "plusTagline": "For readers who want to keep Shelfwise independent.",
+    "perMonth": "/ month",
+    "perYear": "/ year",
+    "monthlyNote": "Billed every month.",
+    "yearlyNote": "Billed once a year, about {price} a month.",
+    "placeholderNote": "Prices are placeholders until Plus launches.",
+    "plusIncludes": "Everything in Free, plus",
+    "soon": "Coming soon",
+    "waitlistCta": "Join the waitlist",
+    "waitlistTitle": "Get a note when Plus opens",
+    "waitlistHint": "Payments are not open yet. Leave your email and we will let you know. Nothing is charged.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "emailRequired": "Enter your email address.",
+    "emailInvalid": "Enter a valid email address, like you@example.com.",
+    "waitlistSubmit": "Add me to the waitlist",
+    "joinedTitle": "You're on the list",
+    "joinedBody": "We will email {email} when Shelfwise Plus opens. Thank you for supporting Shelfwise.",
+    "prototypeNote": "This is a prototype: no email is stored or sent.",
+    "changeEmail": "Use another email",
+    "freeFeatures": {
+      "rate": "Rate and review books",
+      "shelves": "Shelves and reading progress",
+      "social": "Follow readers, feed and likes",
+      "discovery": "Search, genres, moods, trending and top rated",
+      "stats": "Reading stats",
+      "yearInBooks": "Year in Books",
+      "import": "Goodreads import",
+      "noAds": "No ads"
+    },
+    "plusFeatures": {
+      "advancedStats": {
+        "name": "Advanced stats",
+        "detail": "Reading speed, author diversity, re-reads, custom date ranges and comparisons."
+      },
+      "customization": {
+        "name": "Profile customization",
+        "detail": "Themes, a banner and your own layout."
+      },
+      "badge": {
+        "name": "Supporter badge",
+        "detail": "Shown next to your name on your profile and reviews."
+      },
+      "notes": {
+        "name": "Private notes and quotes",
+        "detail": "Keep your thoughts and favorite passages for every book."
+      },
+      "filters": {
+        "name": "Advanced filters",
+        "detail": "Several moods at once, page count, publication year and hiding books you've read."
+      },
+      "earlyAccess": {
+        "name": "Early access",
+        "detail": "Try new features before everyone else."
+      }
+    },
+    "compareTitle": "Compare plans",
+    "compareHint": "Plus adds extras on top. It never takes anything away from Free.",
+    "compareCaption": "Features included in Free and Plus",
+    "feature": "Feature",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "supportTitle": "Why Plus exists",
+    "supportBody": "Shelfwise has no ads and never sells your data. Readers who choose Plus pay for the servers and the time it takes to build new things, so the free plan can stay generous for everyone.",
+    "faqTitle": "Questions",
+    "faq": {
+      "adsQ": "Why are there no ads?",
+      "adsA": "Ads pay for attention, and that pushes an app to keep you scrolling and to learn more about you. Shelfwise is paid for by readers who choose Plus, so it can stay calm, fast and private.",
+      "dataQ": "What happens to my data?",
+      "dataA": "Your shelves, ratings and reviews are yours. We never sell personal data or share it with advertisers. You choose what is public, and you can export or delete everything from your account settings.",
+      "openSourceQ": "What does open source and AGPL-3.0 mean?",
+      "openSourceA": "All of the Shelfwise code is public, so anyone can read it, check how their data is handled or help improve it. The <license>AGPL-3.0 license</license> also asks anyone who runs a changed version as an online service to share their changes under the same license.",
+      "freeQ": "Will the free plan stay free?",
+      "freeA": "Yes. Rating and reviewing, shelves and reading progress, following, discovery, reading stats, Year in Books and Goodreads import are free forever. They will never move to Plus."
+    }
   }
 }

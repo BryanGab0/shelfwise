@@ -1,10 +1,8 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { browseLinks } from "@/lib/nav";
+import { browseLinks, licenseUrl } from "@/lib/nav";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
-
-const LICENSE_URL = "https://github.com/BryanGab0/shelfwise/blob/main/LICENSE";
 
 export function SiteFooter() {
   const t = useTranslations();
@@ -39,6 +37,14 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/pricing"
+                  className={cn("hover:text-foreground", focusRing)}
+                >
+                  {t("Footer.pricing")}
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>
@@ -63,7 +69,7 @@ export function SiteFooter() {
             </li>
             <li>
               <a
-                href={LICENSE_URL}
+                href={licenseUrl}
                 aria-label={t("Footer.licenseLabel")}
                 className={cn("hover:text-foreground", focusRing)}
               >

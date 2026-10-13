@@ -1,4 +1,7 @@
-import { Lock, Sparkles } from "lucide-react";
+import { ArrowRight, Lock, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 type PlusTeaserProps = {
@@ -19,6 +22,8 @@ export function PlusTeaser({
   features,
   className,
 }: PlusTeaserProps) {
+  const t = useTranslations("Common");
+
   return (
     <aside
       aria-labelledby={id}
@@ -39,6 +44,16 @@ export function PlusTeaser({
           </span>
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">{body}</p>
+        <Link
+          href="/pricing"
+          className={cn(
+            "mt-2 inline-flex items-center gap-1 rounded-sm text-xs font-semibold text-primary hover:underline",
+            focusRing,
+          )}
+        >
+          {t("plusLearnMore")}
+          <ArrowRight aria-hidden className="size-3.5" />
+        </Link>
       </div>
       <ul className="flex flex-wrap gap-2 md:ml-auto md:justify-end">
         {features.map((feature) => (
