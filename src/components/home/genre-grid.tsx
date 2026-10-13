@@ -1,18 +1,20 @@
 import { useTranslations } from "next-intl";
+import type { Book, Genre } from "@/types";
 import { BookCover } from "@/components/book-cover";
 import { Link } from "@/i18n/navigation";
-import { getGenresWithBooks } from "@/lib/books";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 
+export type GenreWithBooks = { genre: Genre; books: Book[] };
+
 /** Genre tiles with a fan of covers; each links to its genre page. */
-export function GenreList() {
+export function GenreList({ genres }: { genres: GenreWithBooks[] }) {
   const t = useTranslations();
 
   return (
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-      {getGenresWithBooks().map(({ genre, books }) => (
+      {genres.map(({ genre, books }) => (
         <li key={genre}>
           <Link
             href={`/genre/${genre}`}
@@ -50,7 +52,7 @@ export function GenreList() {
   );
 }
 
-export function GenreGrid() {
+export function GenreGrid({ genres }: { genres: GenreWithBooks[] }) {
   const t = useTranslations();
 
   return (
@@ -64,7 +66,7 @@ export function GenreGrid() {
         title={t("Home.byGenre")}
         seeAllHref="/genres"
       />
-      <GenreList />
+      <GenreList genres={genres} />
     </section>
   );
 }

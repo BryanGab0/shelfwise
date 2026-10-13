@@ -9,7 +9,7 @@ import { MoodChips } from "@/components/home/mood-list";
 import { PageHeader } from "@/components/listing/page-header";
 import { PageShell } from "@/components/listing/page-shell";
 import { routing } from "@/i18n/routing";
-import { getBooksByMood, sortByRating } from "@/lib/books";
+import { getBooksByMood, getMoodCounts, sortByRating } from "@/lib/books";
 import { container } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +39,7 @@ export default function MoodsPage({ params }: PageProps<"/[locale]/moods">) {
     <PageShell>
       <PageHeader title={t("Browse.moodsTitle")} hint={t("Browse.moodsHint")} />
       <div className={cn(container, "pt-2")}>
-        <MoodChips />
+        <MoodChips counts={getMoodCounts()} />
       </div>
       {moods.map((mood) => {
         const list = sortByRating(getBooksByMood(mood));

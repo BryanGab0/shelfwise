@@ -9,7 +9,7 @@ import { BookGrid } from "@/components/listing/book-grid";
 import { PageHeader } from "@/components/listing/page-header";
 import { PageShell } from "@/components/listing/page-shell";
 import { routing } from "@/i18n/routing";
-import { getBooksByMood, sortByRating } from "@/lib/books";
+import { getBooksByMood, getMoodCounts, sortByRating } from "@/lib/books";
 import { container } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +71,7 @@ export default function MoodPage({
         >
           {t("Browse.otherMoods")}
         </h2>
-        <MoodChips current={mood} />
+        <MoodChips counts={getMoodCounts()} current={mood} />
       </section>
     </PageShell>
   );

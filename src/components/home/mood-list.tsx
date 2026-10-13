@@ -1,13 +1,20 @@
 import { useTranslations } from "next-intl";
 import { moods, type Mood } from "@/types";
-import { getBooksByMood } from "@/lib/books";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 
+export type MoodCounts = Partial<Record<Mood, number>>;
+
 /** Mood chips with their book counts; each links to its mood page. */
-export function MoodChips({ current }: { current?: Mood }) {
+export function MoodChips({
+  counts,
+  current,
+}: {
+  counts: MoodCounts;
+  current?: Mood;
+}) {
   const t = useTranslations();
 
   return (
@@ -24,7 +31,7 @@ export function MoodChips({ current }: { current?: Mood }) {
           >
             {t(`Moods.${mood}`)}
             <span className="text-sm text-muted-foreground tabular-nums in-aria-[current=page]:text-primary-foreground/80">
-              {getBooksByMood(mood).length}
+              {counts[mood] ?? 0}
             </span>
           </Link>
         </li>
@@ -33,7 +40,7 @@ export function MoodChips({ current }: { current?: Mood }) {
   );
 }
 
-export function MoodList() {
+export function MoodList({ counts }: { counts: MoodCounts }) {
   const t = useTranslations();
 
   return (
@@ -47,7 +54,7 @@ export function MoodList() {
         title={t("Home.byMood")}
         seeAllHref="/moods"
       />
-      <MoodChips />
+      <MoodChips counts={counts} />
     </section>
   );
 }
