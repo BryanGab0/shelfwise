@@ -68,8 +68,10 @@ src/
     auth.ts              Auth.js configuration
     session.ts           getViewer(), requireViewer()
     rate-limit.ts        named limiters
-    queries/             reads: books, profile, feed, search, year-in-books
-    actions/             Server Actions: shelves, ratings, reviews, follows, settings
+    clock.ts             current year, cached so pages can be prerendered
+    queries/             reads: books, users, reviews, profile, search, year-in-books, plus
+                         input schemas (Zod), row-to-domain mappers and visibility rules
+    actions/             Server Actions: search, shelves, ratings, reviews, follows, settings
     catalog/             Google Books and Open Library clients, normalization, genre mapping, cache
     jobs/                scheduled jobs (account purge, stats rebuild, catalog refresh)
     email/               email templates and sending
@@ -97,16 +99,17 @@ Prisma models with `cuid` ids and `createdAt` / `updatedAt` on every table unles
 | `VerificationToken` | Auth.js standard | Magic link tokens, stored hashed by Auth.js. |
 | `UserSettings` | `userId` (PK), `profileVisibility` (`PUBLIC` / `PRIVATE`), `hiddenShelves` (shelf enum array), `showActivityInFeed`, `emailProductUpdates` | Privacy controls. |
 | `UserGenre` | `userId`, `genreId` | Favorite genres from onboarding. |
+| `UserStats` | `userId` (PK), `followersCount`, `followingCount` | Follower counts shown on profiles, search and reader suggestions. Updated in the same transaction as follows and unfollows, and rebuilt nightly, like `BookStats`. |
 
 ### 4.2 Catalog
 
 | Model | Fields | Notes |
 |---|---|---|
-| `Book` | `id`, `slug` (unique, never changes), `googleBooksId` (unique), `openLibraryWorkId`, `openLibraryEditionId`, `isbn10`, `isbn13` (unique), `title`, `subtitle`, `description`, `pageCount`, `publishedDate`, `publisher`, `language`, `coverUrl`, `coverSource`, `coverPalette` (JSON, for the cover glow and placeholder), `sourceFetchedAt` | One row per book, normalized on ISBN-13. Mirrors the Google Books `volumeInfo` fields the prototype already uses. A `tsvector` column over title, subtitle and author names powers search; it is added with search in the read path step, since author names live in another table. |
+| `Book` | `id`, `slug` (unique, never changes), `googleBooksId` (unique), `openLibraryWorkId`, `openLibraryEditionId`, `isbn10`, `isbn13` (unique), `title`, `subtitle`, `description`, `pageCount`, `publishedDate`, `publisher`, `language`, `coverUrl`, `coverSource`, `coverPalette` (JSON, for the cover glow and placeholder), `sourceFetchedAt` | One row per book, normalized on ISBN-13. Mirrors the Google Books `volumeInfo` fields the prototype already uses. A `tsvector` column over title, subtitle and author names will power search; it is added in the catalog step together with the external search, since author names live in another table. Until then search ranks our own catalog on the server with the prototype's rules. `createdAt` is the catalog order used to break ties in lists. |
 | `Author` | `id`, `slug` (unique), `name`, `openLibraryAuthorId` | |
 | `BookAuthor` | `bookId`, `authorId`, `position` | Keeps author order, since the slug uses the first author. |
 | `Genre` | `id`, `slug`, `position` | Fixed taxonomy: the 12 genres in the prototype. Display names come from `messages/en.json`. |
-| `BookGenre` | `bookId`, `genreId` | |
+| `BookGenre` | `bookId`, `genreId`, `position` | Keeps genre order, main genre first. |
 | `CategoryMapping` | `source` (`GOOGLE` / `OPEN_LIBRARY`), `pattern`, `genreId`, `priority` | Rules that turn raw API categories and subjects into our genres (§5.3). |
 | `Mood` | `id`, `slug`, `position` | Fixed list: the 8 moods in the prototype. |
 | `ExternalCache` | `source`, `key`, `payload` (JSON), `fetchedAt`, `expiresAt` | Raw API responses for search and lookups, with a TTL. |
@@ -215,7 +218,7 @@ These rules are checked against each provider's current terms before the catalog
 - `prisma/seed/isbns.json` is a versioned list of about 300 to 500 popular English-language books, balanced across the 12 genres. Changes to the list go through pull requests like code.
 - `scripts/import-catalog.ts` reads the list and imports each book through the same catalog code as the app. It is idempotent (skips ISBNs that already exist), resumable (records progress), throttled per provider and prints a report of ISBNs that failed or had no cover.
 - Development, previews and tests do not call the APIs. They use `prisma/seed.ts`, which deletes every row and loads the prototype's mock data, keeping the mock ids. It refuses to run when `NODE_ENV` or `VERCEL_ENV` is `production`, and when the database holds readers outside the mock data.
-- The prototype's community numbers have no rows behind them (thousands of ratings, mood and pace, weekly activity), so the seed writes them straight into `BookStats`. Follower counts on profiles are mock aggregates too; the read path step decides how they are shown until real follows exist.
+- The prototype's community numbers have no rows behind them (thousands of ratings, mood and pace, weekly activity), so the seed writes them straight into `BookStats`. Follower counts on profiles are mock aggregates too, so the seed writes them into `UserStats`. Mock rows get `createdAt` one second apart, so the catalog and the reader list keep the order of the mock files.
 
 ## 6. Replacing the mock data
 
@@ -224,7 +227,7 @@ The screens stay the same. The migration happens in this order:
 1. **Types first.** Domain types (`Book`, `User`, `Review`, `ShelfEntry`, `Genre`, `Mood`...) move from `data/*` to `src/types`. Client components import types from there and stop importing `@data/*`. Data reaches them only through props.
 2. **Query layer with the same names.** `src/server/queries` exposes functions named like the current selectors (`getTrendingBooks`, `getTopRatedBooks`, `getBookBySlug`, `getUserShelves`, `getFeed`, `searchBooks`...). They return the same shapes, so a page switches by changing an import and adding `await`.
 3. **One route at a time.** Each page moves from mock selectors to queries in its own commit, checked in the browser on a phone and on desktop, in light and dark themes.
-4. **Rendering.** Public pages stay cacheable: `"use cache"` with `cacheTag` (`book:<id>`, `user:<id>`, `trending`, `top-rated`, `genre:<slug>`), invalidated by `revalidateTag` from Server Actions. `generateStaticParams` is replaced by on-demand rendering. Viewer-specific parts (shelf button state, own rating, follow button, feed) load per request inside `Suspense`, so the shared part of a page is not personalized.
+4. **Rendering.** Cache Components is on. Every query is a `"use cache"` function with `cacheTag`: `book:<id>` for one book, `user:<id>` for one reader, and lists carry `books` or `users` plus their own tag (`trending`, `top-rated`, `genre:<slug>`, `mood:<slug>`, `reviews`, `shelves`). Server Actions invalidate them with `revalidateTag`. `generateStaticParams` stays and reads its params from the database, so known books and readers are prerendered and new ones render on demand. Partial Prefetching is off: with it, the first visit to an unknown slug is answered with the route's App Shell and a 200 status before `notFound()` runs. Viewer-specific parts (shelf button state, own rating, follow button, feed) load per request inside `Suspense`, so the shared part of a page is not personalized. Until real sign-in, pages render as a signed-out visitor, so the visibility rules run with no viewer.
 5. **Session.** `src/lib/session.ts` (`useSession`, `signIn`, `signOut`, `setFollowing`) is replaced by the Auth.js session and Server Actions, keeping the same call sites in components. The header shows the account menu from the real session.
 6. **Optimistic UI.** Actions that were instant in the prototype (shelve, rate, like, follow) use `useOptimistic` so they still feel instant, and roll back with a toast if the server rejects them.
 7. **Mock data retires.** At the end, `/data` is imported only by `prisma/seed.ts` and tests. A build check fails if anything under `src/` imports `@data/*`.
@@ -440,7 +443,7 @@ Each step is one or a few pull requests. A step is done when the build is green,
 | **0. Tests and CI** | Vitest with tests for the existing pure logic, Playwright smoke tests on the mock site, GitHub Actions workflow, Dependabot, license check | Unchanged, now covered by CI |
 | **1. Domain types** | Move types to `src/types`; client components receive data through props and stop importing `@data/*` | Unchanged |
 | **2. Database** | Prisma schema, Neon project and preview branches, first migration, `prisma/seed.ts` from the mock data, integration test setup | Unchanged, database ready |
-| **3. Read path** | `src/server/queries` with the same names as the mock selectors; public pages (home, book, genre, mood, lists, profile, Year in Books, search) read from PostgreSQL with cache tags | Looks identical, served from the database |
+| **3. Read path** | `src/server/queries` with the same names as the mock selectors; public pages (home, book, genre, mood, lists, profile, Year in Books, search), the auth pages, settings and the header read from PostgreSQL with cache tags. The feed stays on the mock data until step 8, since it depends on the simulated follows | Looks identical, served from the database |
 | **4. Catalog** | Google Books and Open Library clients, normalization, `ExternalCache`, genre mapping, real search with suggestions, attribution, catalog import script and the curated ISBN list | Any book can be searched and opened |
 | **5. Authentication** | Auth.js, magic link through Resend, Google, email DNS records, sign-in rate limits, onboarding writes to the database, account menu from the real session; `src/lib/session.ts` removed | Real sign-in and sign-out |
 | **6. Shelves and ratings** | Server Actions for shelving, rating, progress and reading goal, with validation, rate limits, optimistic UI, `BookStats` updates and `Activity` rows | Readers keep a real library |
