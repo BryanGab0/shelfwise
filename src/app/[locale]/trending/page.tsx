@@ -31,7 +31,7 @@ export default async function TrendingPage({
   setRequestLocale(locale);
   const [t, books] = await Promise.all([
     getTranslations("Home"),
-    getBookCount().then(getTrendingBooks),
+    getBookCount().then((count) => getTrendingBooks(count)),
   ]);
 
   return (
