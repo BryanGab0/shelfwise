@@ -29,6 +29,16 @@ npx playwright install chromium   # first time only
 npm run test:e2e       # end-to-end smoke tests (Playwright) against the build
 ```
 
+### Database
+
+The pages still read the mock data in `/data`; the database is being introduced step by step. It runs on PostgreSQL through Prisma. Set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` in `.env` to a development database (a Neon branch or a local PostgreSQL), then:
+
+```bash
+npm run db:migrate         # apply the migrations
+npm run db:seed            # replace all data with the mock data (refuses to run in production)
+npm run test:integration   # integration tests; they reset the database with the mock data
+```
+
 ## Configuration
 
 Secrets (API keys, credentials) live only in a local `.env` file, which is git-ignored. Copy `.env.example` to `.env` and fill in your values.

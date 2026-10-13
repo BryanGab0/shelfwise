@@ -35,7 +35,7 @@ export type ActivityGroup = {
 /** How far back the feed goes, counted from the newest activity. */
 const FEED_DAYS = 30;
 
-type ActivityEvent = {
+export type ActivityEvent = {
   userId: string;
   type: ActivityType;
   date: string;
@@ -45,7 +45,8 @@ function bookById(id: string) {
   return books.find((b) => b.id === id);
 }
 
-function collectEvents(): ActivityEvent[] {
+/** Every activity in the mock data, one event per action. The seed turns these into `Activity` rows. */
+export function collectEvents(): ActivityEvent[] {
   const events: ActivityEvent[] = [];
 
   for (const review of reviews) {

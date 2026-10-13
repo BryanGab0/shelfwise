@@ -1,0 +1,522 @@
+// Shelfwise database schema. The data model is described in
+// docs/ARCHITECTURE.md §4. Every relation to User cascades on delete, so
+// purging a reader removes all of their content.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Shelf {
+  WANT_TO_READ
+  READING
+  READ
+}
+
+enum Pace {
+  SLOW
+  MEDIUM
+  FAST
+}
+
+enum ProfileVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum ExternalSource {
+  GOOGLE
+  OPEN_LIBRARY
+}
+
+enum CoverSource {
+  GOOGLE
+  OPEN_LIBRARY
+  PLACEHOLDER
+}
+
+/// Matches `activityTypes` in src/lib/feed.ts.
+enum ActivityType {
+  REVIEWED
+  RATED
+  FINISHED
+  STARTED
+  SHELVED
+}
+
+enum ReportTarget {
+  REVIEW
+  USER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+// ─── Accounts ───────────────────────────────────────────────────────────────
+
+/// Auth.js core table extended with profile fields. `name` is the display
+/// name and `image` the avatar URL, under the names Auth.js expects.
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  /// Set during onboarding. Unique regardless of case.
+  username      String?   @unique @db.Citext
+  bio           String?
+  /// Background color for the generated initials avatar.
+  avatarColor   String
+  /// Only drives the supporter badge for now.
+  isPlus        Boolean   @default(false)
+  onboardedAt   DateTime?
+  /// Deletion grace period: set when the reader asks to delete the account.
+  deletedAt     DateTime?
+  purgeAfter    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  settings      UserSettings?
+  genres        UserGenre[]
+  shelfEntries  ShelfEntry[]
+  ratings       Rating[]
+  readingGoals  ReadingGoal[]
+  favoriteBooks FavoriteBook[]
+  reviews       Review[]
+  reviewLikes   ReviewLike[]
+  following     Follow[]       @relation("follower")
+  followers     Follow[]       @relation("following")
+  moodVotes     MoodVote[]
+  paceVotes     PaceVote[]
+  activities    Activity[]
+  reports       Report[]
+  waitlistEntry WaitlistEntry?
+
+  @@index([purgeAfter])
+}
+
+/// Auth.js standard: linked OAuth accounts (Google).
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// Auth.js standard: database sessions, so signing out and deleting the
+/// account revoke access immediately.
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Auth.js standard: magic link tokens, stored hashed by Auth.js.
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model UserSettings {
+  userId              String            @id
+  profileVisibility   ProfileVisibility @default(PUBLIC)
+  hiddenShelves       Shelf[]           @default([])
+  showActivityInFeed  Boolean           @default(true)
+  emailProductUpdates Boolean           @default(false)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Favorite genres picked during onboarding.
+model UserGenre {
+  userId    String
+  genreId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([userId, genreId])
+}
+
+// ─── Catalog ────────────────────────────────────────────────────────────────
+
+/// One row per book, normalized on ISBN-13. Mirrors the Google Books
+/// `volumeInfo` fields the pages use.
+model Book {
+  id                   String       @id @default(cuid())
+  /// Set once when the book enters the catalog and never changed.
+  slug                 String       @unique
+  googleBooksId        String?      @unique
+  openLibraryWorkId    String?
+  openLibraryEditionId String?
+  isbn10               String?
+  isbn13               String?      @unique
+  title                String
+  subtitle             String?
+  description          String?
+  pageCount            Int?
+  /// As the provider sends it: "2021", "2021-05" or "2021-05-04".
+  publishedDate        String?
+  publisher            String?
+  language             String?
+  coverUrl             String?
+  coverSource          CoverSource?
+  /// Colors (and motif) for the cover glow and the generated placeholder.
+  coverPalette         Json?
+  sourceFetchedAt      DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  authors       BookAuthor[]
+  genres        BookGenre[]
+  stats         BookStats?
+  shelfEntries  ShelfEntry[]
+  ratings       Rating[]
+  favoriteBooks FavoriteBook[]
+  reviews       Review[]
+  moodVotes     MoodVote[]
+  paceVotes     PaceVote[]
+  activities    Activity[]
+}
+
+model Author {
+  id                  String   @id @default(cuid())
+  slug                String   @unique
+  name                String
+  openLibraryAuthorId String?  @unique
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  books BookAuthor[]
+}
+
+/// Keeps author order, since the book slug uses the first author.
+model BookAuthor {
+  bookId   String
+  authorId String
+  position Int
+
+  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  author Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, authorId])
+  @@unique([bookId, position])
+  @@index([authorId])
+}
+
+/// Fixed taxonomy. Display names come from messages/en.json.
+model Genre {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  position  Int      @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  books            BookGenre[]
+  readers          UserGenre[]
+  categoryMappings CategoryMapping[]
+}
+
+model BookGenre {
+  bookId  String
+  genreId String
+
+  book  Book  @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, genreId])
+  @@index([genreId])
+}
+
+/// Rules that turn raw API categories and subjects into our genres.
+model CategoryMapping {
+  id        String         @id @default(cuid())
+  source    ExternalSource
+  pattern   String
+  genreId   String
+  priority  Int            @default(0)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@unique([source, pattern])
+}
+
+/// Fixed list. Display names come from messages/en.json.
+model Mood {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  position  Int      @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  votes MoodVote[]
+}
+
+/// Raw API responses for search and lookups, kept until `expiresAt`.
+model ExternalCache {
+  source    ExternalSource
+  key       String
+  payload   Json
+  fetchedAt DateTime
+  expiresAt DateTime
+
+  @@id([source, key])
+  @@index([expiresAt])
+}
+
+// ─── Reading ────────────────────────────────────────────────────────────────
+
+/// The primary key enforces "a book sits on at most one shelf": moving a
+/// book updates the row.
+model ShelfEntry {
+  userId          String
+  bookId          String
+  shelf           Shelf
+  addedAt         DateTime
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  currentPage     Int?
+  progressPercent Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookId])
+  @@index([userId, shelf])
+  @@index([bookId])
+}
+
+/// `value` is in half-star units (1–10), so 3.5 stars is 7. A rating does
+/// not require a shelf entry.
+model Rating {
+  userId    String
+  bookId    String
+  value     Int
+  ratedAt   DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookId])
+  @@index([bookId])
+}
+
+model ReadingGoal {
+  userId    String
+  year      Int
+  target    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, year])
+}
+
+/// Up to four books pinned on the profile, `position` 1–4.
+model FavoriteBook {
+  userId    String
+  bookId    String
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([userId, position])
+  @@unique([userId, bookId])
+}
+
+// ─── Social ─────────────────────────────────────────────────────────────────
+
+/// One review per reader per book. The star value comes from Rating.
+model Review {
+  id          String    @id @default(cuid())
+  userId      String
+  bookId      String
+  body        String
+  hasSpoilers Boolean   @default(false)
+  likesCount  Int       @default(0)
+  /// Set by moderation; the review is then visible only to its author.
+  hiddenAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book       Book         @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  likes      ReviewLike[]
+  activities Activity[]
+
+  @@unique([userId, bookId])
+  @@index([bookId])
+}
+
+model ReviewLike {
+  userId    String
+  reviewId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@id([userId, reviewId])
+  @@index([reviewId])
+}
+
+/// A check constraint in the migration forbids following yourself.
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+/// A reader can vote several moods per book.
+model MoodVote {
+  userId    String
+  bookId    String
+  moodId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  mood Mood @relation(fields: [moodId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookId, moodId])
+  @@index([bookId])
+}
+
+model PaceVote {
+  userId    String
+  bookId    String
+  pace      Pace
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookId])
+  @@index([bookId])
+}
+
+/// Feed source. Rows are removed when the action is undone.
+model Activity {
+  id        String       @id @default(cuid())
+  actorId   String
+  type      ActivityType
+  bookId    String
+  reviewId  String?
+  createdAt DateTime     @default(now())
+
+  actor  User    @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  book   Book    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  review Review? @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([actorId, createdAt])
+  @@index([bookId])
+  @@index([reviewId])
+}
+
+/// Basic moderation queue.
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String
+  targetType ReportTarget
+  targetId   String
+  reason     String
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+/// Shelfwise Plus waitlist: a signed-in reader or an email address. A check
+/// constraint in the migration requires one of them.
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  userId    String?  @unique
+  email     String?  @unique
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Aggregates ─────────────────────────────────────────────────────────────
+
+/// What book, discovery and listing pages read on every request. Updated in
+/// the same transaction as the writes that change it, and rebuilt nightly.
+model BookStats {
+  bookId         String   @id
+  ratingsCount   Int      @default(0)
+  /// Sum of rating values in half-star units.
+  ratingSum      Int      @default(0)
+  /// Ratings per half-star step, 0.5 to 5 (10 buckets).
+  histogram      Int[]    @default([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  reviewsCount   Int      @default(0)
+  shelvedCount   Int      @default(0)
+  /// Votes per mood slug.
+  moodCounts     Json     @default("{}")
+  /// Votes per pace.
+  paceCounts     Json     @default("{}")
+  /// Shelvings and ratings in the last 7 days, for Trending.
+  weeklyActivity Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([weeklyActivity])
+}
