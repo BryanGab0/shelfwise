@@ -42,6 +42,22 @@
     "ctaTitle": "Your reading life deserves a better stage.",
     "ctaBody": "Shelves, ratings, reviews and yearly stats. All free, all yours."
   },
+  "Browse": {
+    "metaTitle": "{title} · Shelfwise",
+    "trendingDescription": "The books readers shelved and rated the most in the last 7 days.",
+    "topRatedDescription": "The best rated books on Shelfwise, weighted by how many people rated each one.",
+    "genresTitle": "Genres",
+    "genresHint": "Find your next read by what it is about.",
+    "moodsTitle": "Moods",
+    "moodsHint": "Find your next read by how it feels.",
+    "allGenres": "All genres",
+    "allMoods": "All moods",
+    "otherMoods": "Other moods",
+    "genreHint": "{count, plural, one {# book} other {# books}}, best rated first.",
+    "moodHint": "{count, plural, one {# book} other {# books}} that feel {mood}, best rated first.",
+    "genreDescription": "{genre} books on Shelfwise, best rated first.",
+    "moodDescription": "{mood} books on Shelfwise, best rated first."
+  },
   "Footer": {
     "tagline": "Your reading life, without the ads.",
     "navLabel": "Footer",

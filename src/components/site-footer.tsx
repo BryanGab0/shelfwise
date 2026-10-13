@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { browseLinks } from "@/lib/nav";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -7,13 +8,6 @@ const LICENSE_URL = "https://github.com/BryanGab0/shelfwise/blob/main/LICENSE";
 
 export function SiteFooter() {
   const t = useTranslations();
-  const links = [
-    ["#trending", t("Nav.trending")],
-    ["#top-rated", t("Nav.topRated")],
-    ["#genres", t("Nav.genres")],
-    ["#moods", t("Nav.moods")],
-  ] as const;
-
   return (
     <footer className="mt-24 border-t border-border">
       <div className={cn(container, "py-12")}>
@@ -35,14 +29,14 @@ export function SiteFooter() {
           </div>
           <nav aria-label={t("Footer.navLabel")}>
             <ul className="flex flex-wrap gap-x-7 gap-y-3 text-sm text-muted-foreground">
-              {links.map(([href, label]) => (
+              {browseLinks.map(({ href, key }) => (
                 <li key={href}>
-                  <a
+                  <Link
                     href={href}
                     className={cn("hover:text-foreground", focusRing)}
                   >
-                    {label}
-                  </a>
+                    {t(`Nav.${key}`)}
+                  </Link>
                 </li>
               ))}
             </ul>

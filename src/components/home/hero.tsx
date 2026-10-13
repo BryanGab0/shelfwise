@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { books } from "@data/books";
 import { BookCover } from "@/components/book-cover";
+import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -48,15 +49,15 @@ export function Hero() {
           >
             {t("heroCta")}
           </button>
-          <a
-            href="#trending"
+          <Link
+            href="/trending"
             className={cn(
               "inline-flex h-12 items-center rounded-full border border-border bg-background/60 px-7 font-semibold backdrop-blur hover:bg-muted",
               focusRing,
             )}
           >
             {t("heroSecondary")}
-          </a>
+          </Link>
         </div>
       </div>
     </section>

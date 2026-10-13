@@ -109,12 +109,7 @@ function ProfileSection({
       aria-labelledby={`${id}-heading`}
       className={`${container} scroll-mt-20 pt-16 md:pt-24`}
     >
-      <SectionHeading
-        id={`${id}-heading`}
-        title={title}
-        hint={hint}
-        seeAll={false}
-      />
+      <SectionHeading id={`${id}-heading`} title={title} hint={hint} />
       {children}
     </section>
   );

@@ -1,10 +1,6 @@
-import { useTranslations } from "next-intl";
-import type { CSSProperties } from "react";
 import type { Book } from "@data/books";
-import { BookCover } from "@/components/book-cover";
-import { StarRating } from "@/components/star-rating";
-import { Link } from "@/i18n/navigation";
-import { container, focusRing } from "@/lib/styles";
+import { BookCard } from "@/components/book-card";
+import { container } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 
@@ -15,8 +11,8 @@ type BookRailProps = {
   books: Book[];
   /** Shows the position as a large outlined number behind each cover. */
   ranked?: boolean;
-  /** Shows the "See all" link next to the heading. */
-  seeAll?: boolean;
+  /** Route of the "See all" link next to the heading; hidden when omitted. */
+  seeAllHref?: string;
 };
 
 export function BookRail({
@@ -25,10 +21,8 @@ export function BookRail({
   hint,
   books,
   ranked = false,
-  seeAll = true,
+  seeAllHref,
 }: BookRailProps) {
-  const t = useTranslations("Common");
-
   return (
     <section
       id={id}
@@ -40,7 +34,7 @@ export function BookRail({
           id={`${id}-heading`}
           title={title}
           hint={hint}
-          seeAll={seeAll}
+          seeAllHref={seeAllHref}
         />
       </div>
       <ol
@@ -59,36 +53,11 @@ export function BookRail({
                 {i + 1}
               </span>
             )}
-            <article className="group relative w-32 md:w-40">
-              {ranked && (
-                <span className="sr-only">{t("rank", { rank: i + 1 })}</span>
-              )}
-              <BookCover
-                book={book}
-                className="rounded-md shadow-[0_18px_36px_-18px_var(--glow)] transition-transform motion-safe:group-hover:-translate-y-1"
-                style={{ "--glow": book.cover.background } as CSSProperties}
-              />
-              <h3 className="mt-3 line-clamp-1 text-sm font-semibold">
-                {/* The link covers the whole card, cover included. */}
-                <Link
-                  href={`/book/${book.slug}`}
-                  className={cn(
-                    "rounded-sm group-hover:underline after:absolute after:inset-0 after:rounded-md",
-                    focusRing,
-                  )}
-                >
-                  {book.title}
-                </Link>
-              </h3>
-              <p className="line-clamp-1 text-xs text-muted-foreground">
-                {book.authors.join(", ")}
-              </p>
-              <StarRating
-                value={book.averageRating}
-                className="mt-1.5 text-xs text-highlight"
-                starClassName="size-3"
-              />
-            </article>
+            <BookCard
+              book={book}
+              rank={ranked ? i + 1 : undefined}
+              className="w-32 md:w-40"
+            />
           </li>
         ))}
       </ol>

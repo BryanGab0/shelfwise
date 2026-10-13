@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -6,12 +7,13 @@ export function SectionHeading({
   id,
   title,
   hint,
-  seeAll = true,
+  seeAllHref,
 }: {
   id: string;
   title: string;
   hint?: string;
-  seeAll?: boolean;
+  /** Route of the "See all" link; hidden when omitted. */
+  seeAllHref?: string;
 }) {
   const t = useTranslations("Common");
 
@@ -26,16 +28,16 @@ export function SectionHeading({
         </h2>
         {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
       </div>
-      {seeAll && (
-        <a
-          href="#"
+      {seeAllHref && (
+        <Link
+          href={seeAllHref}
           className={cn(
             "shrink-0 text-sm font-semibold text-primary hover:underline",
             focusRing,
           )}
         >
           {t("seeAll")}
-        </a>
+        </Link>
       )}
     </div>
   );

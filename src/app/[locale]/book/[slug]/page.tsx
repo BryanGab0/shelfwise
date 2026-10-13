@@ -13,7 +13,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
 import { getBookBySlug, getSimilarBooks } from "@/lib/books";
-import { container } from "@/lib/styles";
+import { Link } from "@/i18n/navigation";
+import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -82,7 +83,6 @@ export default function BookPage({
           title={t("similar")}
           hint={t("similarHint", { title: book.title })}
           books={getSimilarBooks(book)}
-          seeAll={false}
         />
       </main>
       <SiteFooter />
@@ -109,11 +109,16 @@ function BookMoods({ book }: { book: Book }) {
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {book.moods.map((mood) => (
-          <li
-            key={mood}
-            className="inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-medium"
-          >
-            {t(`Moods.${mood}`)}
+          <li key={mood}>
+            <Link
+              href={`/mood/${mood}`}
+              className={cn(
+                "inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-medium hover:border-primary",
+                focusRing,
+              )}
+            >
+              {t(`Moods.${mood}`)}
+            </Link>
           </li>
         ))}
         <li className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm">
@@ -139,7 +144,22 @@ function BookDetails({ book }: { book: Book }) {
     ],
     [t("Book.pages"), format.number(book.pageCount)],
     [t("Book.isbn"), book.industryIdentifiers[0].identifier],
-    [t("Book.genres"), book.categories.map((g) => t(`Genres.${g}`)).join(", ")],
+    [
+      t("Book.genres"),
+      <span key="genres" className="inline-flex flex-wrap justify-end gap-x-1">
+        {book.categories.map((g, i) => (
+          <span key={g}>
+            <Link
+              href={`/genre/${g}`}
+              className={cn("text-primary hover:underline", focusRing)}
+            >
+              {t(`Genres.${g}`)}
+            </Link>
+            {i < book.categories.length - 1 && ","}
+          </span>
+        ))}
+      </span>,
+    ],
   ];
 
   return (
@@ -147,7 +167,10 @@ function BookDetails({ book }: { book: Book }) {
       <SubHeading id="details-heading">{t("Book.details")}</SubHeading>
       <dl className="mt-3 divide-y divide-border text-sm">
         {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4 py-2.5">
+          <div
+            key={String(label)}
+            className="flex justify-between gap-4 py-2.5"
+          >
             <dt className="text-muted-foreground">{label}</dt>
             <dd className="text-right font-medium tabular-nums">{value}</dd>
           </div>

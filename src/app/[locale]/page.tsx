@@ -29,12 +29,14 @@ export default function HomePage({ params }: PageProps<"/[locale]">) {
           hint={t("trendingHint")}
           books={getTrendingBooks(10)}
           ranked
+          seeAllHref="/trending"
         />
         <BookRail
           id="top-rated"
           title={t("topRated")}
           hint={t("topRatedHint")}
           books={getTopRatedBooks(10)}
+          seeAllHref="/top-rated"
         />
         <GenreGrid />
         <MoodList />

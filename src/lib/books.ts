@@ -21,9 +21,12 @@ export function getTrendingBooks(limit = 10) {
 }
 
 export function getTopRatedBooks(limit = 10) {
-  return [...books]
-    .sort((a, b) => bayesianRating(b) - bayesianRating(a))
-    .slice(0, limit);
+  return sortByRating(books).slice(0, limit);
+}
+
+/** Books ordered by their Bayesian-weighted rating, best first. */
+export function sortByRating(list: Book[]) {
+  return [...list].sort((a, b) => bayesianRating(b) - bayesianRating(a));
 }
 
 export function getBooksByMood(mood: Mood) {

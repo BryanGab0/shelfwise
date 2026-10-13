@@ -4,7 +4,8 @@ import type { Book } from "@data/books";
 import { BookCover } from "@/components/book-cover";
 import { StarRating } from "@/components/star-rating";
 import { coverGlowColor } from "@/lib/books";
-import { container } from "@/lib/styles";
+import { Link } from "@/i18n/navigation";
+import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { ShelfButton } from "./shelf-button";
 
@@ -38,7 +39,15 @@ export function BookHero({ book }: { book: Book }) {
                     ·
                   </span>
                 )}
-                {t(`Genres.${genre}`)}
+                <Link
+                  href={`/genre/${genre}`}
+                  className={cn(
+                    "hover:text-foreground hover:underline",
+                    focusRing,
+                  )}
+                >
+                  {t(`Genres.${genre}`)}
+                </Link>
               </li>
             ))}
           </ul>
