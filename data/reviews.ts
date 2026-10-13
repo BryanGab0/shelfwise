@@ -199,3 +199,9 @@ export function getReviewsForBook(bookId: string) {
     .filter((r) => r.bookId === bookId)
     .sort((a, b) => b.likes - a.likes);
 }
+
+export function getReviewsByUser(userId: string) {
+  return reviews
+    .filter((r) => r.userId === userId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}

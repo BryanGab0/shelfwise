@@ -8,6 +8,11 @@ export type User = {
   avatarColor: string;
   /** Shelfwise Plus supporter, shown with a badge. */
   isPlus: boolean;
+  bio: string;
+  followers: number;
+  following: number;
+  /** Yearly reading goal: number of books to finish in `year`. */
+  readingGoal: { year: number; target: number };
 };
 
 export const users: User[] = [
@@ -17,6 +22,10 @@ export const users: User[] = [
     displayName: "Marisol Vega",
     avatarColor: "#B5446E",
     isPlus: true,
+    bio: "Sci-fi on weekdays, big historical romances on weekends. I review everything I finish, even the ones I loved less.",
+    followers: 1284,
+    following: 213,
+    readingGoal: { year: 2026, target: 12 },
   },
   {
     id: "u2",
@@ -24,6 +33,10 @@ export const users: User[] = [
     displayName: "Theo Lindqvist",
     avatarColor: "#2F6690",
     isPlus: false,
+    bio: "Slow reader, long books. Currently trying to read every classic of the genre before I turn forty.",
+    followers: 342,
+    following: 158,
+    readingGoal: { year: 2026, target: 10 },
   },
   {
     id: "u3",
@@ -31,6 +44,10 @@ export const users: User[] = [
     displayName: "Priya Raman",
     avatarColor: "#3A7D44",
     isPlus: true,
+    bio: "Thrillers before bed, memoirs on Sunday mornings. Nurse by day.",
+    followers: 871,
+    following: 96,
+    readingGoal: { year: 2026, target: 15 },
   },
   {
     id: "u4",
@@ -38,6 +55,10 @@ export const users: User[] = [
     displayName: "Sam Okafor",
     avatarColor: "#8E5572",
     isPlus: false,
+    bio: "Folding page corners since 1998. Mostly mysteries and anything with a twist.",
+    followers: 219,
+    following: 301,
+    readingGoal: { year: 2026, target: 12 },
   },
   {
     id: "u5",
@@ -45,6 +66,10 @@ export const users: User[] = [
     displayName: "June Park",
     avatarColor: "#C06014",
     isPlus: false,
+    bio: "Fantasy, cozy reads and a cup of tea. Reading aloud to my kids counts, right?",
+    followers: 564,
+    following: 187,
+    readingGoal: { year: 2026, target: 20 },
   },
   {
     id: "u6",
@@ -52,9 +77,17 @@ export const users: User[] = [
     displayName: "Elena Rossi",
     avatarColor: "#4B3F72",
     isPlus: true,
+    bio: "Literature teacher. I write in the margins and I am not sorry.",
+    followers: 1907,
+    following: 142,
+    readingGoal: { year: 2026, target: 12 },
   },
 ];
 
 export function getUser(id: string) {
   return users.find((u) => u.id === id);
+}
+
+export function getUserByUsername(username: string) {
+  return users.find((u) => u.username === username);
 }

@@ -1,8 +1,10 @@
-import { Sparkles } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Review } from "@data/reviews";
 import { getUser } from "@data/users";
+import { PlusBadge } from "@/components/plus-badge";
 import { StarRating } from "@/components/star-rating";
+import { UserAvatar } from "@/components/user-avatar";
+import { Link } from "@/i18n/navigation";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { LikeButton } from "./like-button";
@@ -53,40 +55,26 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
 }
 
 function ReviewCard({ review }: { review: Review }) {
-  const t = useTranslations("Book");
   const format = useFormatter();
   const user = getUser(review.userId);
   if (!user) return null;
 
-  const initials = user.displayName
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2);
   const body = <p className="leading-relaxed">{review.body}</p>;
 
   return (
     <article className="flex gap-3 py-5">
-      <span
-        aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-        style={{ backgroundColor: user.avatarColor }}
-      >
-        {initials}
-      </span>
+      <UserAvatar user={user} />
       <div className="min-w-0 flex-1">
         <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 className="font-semibold">{user.displayName}</h3>
-          {user.isPlus && (
-            <span
-              title={t("plusBadgeLabel")}
-              className="inline-flex items-center gap-1 rounded-full bg-highlight/20 px-2 py-0.5 text-[11px] font-bold tracking-wide text-foreground uppercase"
+          <h3 className="font-semibold">
+            <Link
+              href={`/u/${user.username}`}
+              className={cn("rounded-sm hover:underline", focusRing)}
             >
-              <Sparkles aria-hidden className="size-3 text-highlight" />
-              <span aria-hidden>{t("plusBadge")}</span>
-              <span className="sr-only">{t("plusBadgeLabel")}</span>
-            </span>
-          )}
+              {user.displayName}
+            </Link>
+          </h3>
+          {user.isPlus && <PlusBadge />}
           <span className="text-sm text-muted-foreground">
             @{user.username}
           </span>
