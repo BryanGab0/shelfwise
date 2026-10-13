@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { genres, moods } from "@data/books";
 import { useRouter } from "@/i18n/navigation";
+import { signIn } from "@/lib/session";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { AuthCard } from "./auth-shell";
@@ -92,15 +93,22 @@ export function OnboardingFlow({ year }: { year: number }) {
         setGoalError(true);
         return;
       }
-      router.push("/");
+      finish();
       return;
     }
     setStep(step + 1);
   }
 
   function skip() {
-    if (isLast) router.push("/");
+    if (isLast) finish();
     else setStep(step + 1);
+  }
+
+  // The new account is now signed in. It follows no one yet, so the feed
+  // opens on its empty state with readers to follow.
+  function finish() {
+    signIn([]);
+    router.push("/feed");
   }
 
   const titleId = "onboarding-title";

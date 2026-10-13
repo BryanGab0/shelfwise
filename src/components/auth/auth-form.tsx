@@ -4,6 +4,7 @@ import { MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
+import { signIn } from "@/lib/session";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { AuthCard } from "./auth-shell";
@@ -33,8 +34,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const sentHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const isSignUp = mode === "signUp";
-  // A new account goes through onboarding; a returning reader lands on the home page.
-  const nextHref = isSignUp ? "/onboarding" : "/";
+  // A new account goes through onboarding first; a returning reader is signed
+  // in as the mock viewer and lands on the feed.
+  const nextHref = isSignUp ? "/onboarding" : "/feed";
+  const onContinue = isSignUp ? undefined : () => signIn();
 
   // Move focus to the confirmation so screen readers announce it.
   useEffect(() => {
@@ -74,7 +77,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {t("sentBody", { email: sentTo })}
         </p>
         <p className="mt-2 text-sm text-muted-foreground">{t("sentSpam")}</p>
-        <Link href={nextHref} className={cn(primaryButton, "mt-8", focusRing)}>
+        <Link
+          href={nextHref}
+          onClick={onContinue}
+          className={cn(primaryButton, "mt-8", focusRing)}
+        >
           {t("openLink")}
         </Link>
         <p className="mt-3 text-center text-xs text-muted-foreground">
@@ -117,7 +124,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {t(isSignUp ? "signUpHint" : "signInHint")}
       </p>
 
-      <Link href={nextHref} className={cn(outlineButton, "mt-8", focusRing)}>
+      <Link
+        href={nextHref}
+        onClick={onContinue}
+        className={cn(outlineButton, "mt-8", focusRing)}
+      >
         <GoogleIcon className="size-5" />
         {t("google")}
       </Link>

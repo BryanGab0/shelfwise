@@ -192,6 +192,16 @@ export const reviews: Review[] = [
     likes: 124,
     createdAt: "2026-09-06",
   },
+  {
+    id: "r19",
+    bookId: "the-thursday-murder-club",
+    userId: "u6",
+    rating: 4,
+    body: "The answer was hiding in the very first meeting of the club, in a line I read as a joke. Elizabeth knew all along and the book lets you catch up with her.",
+    hasSpoilers: true,
+    likes: 12,
+    createdAt: "2026-10-11",
+  },
 ];
 
 export function getReviewsForBook(bookId: string) {

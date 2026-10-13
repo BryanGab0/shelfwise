@@ -16,6 +16,8 @@ export type ShelfEntry = {
   /** Finish date and optional rating, for books on the Read shelf. */
   finishedAt?: string;
   rating?: number;
+  /** When the rating was given, if later than the finish date. */
+  ratedAt?: string;
 };
 
 function read(
@@ -23,6 +25,7 @@ function read(
   bookId: string,
   finishedAt: string,
   rating?: number,
+  ratedAt?: string,
 ): ShelfEntry {
   return {
     userId,
@@ -31,6 +34,7 @@ function read(
     addedAt: finishedAt,
     finishedAt,
     rating,
+    ratedAt,
   };
 }
 
@@ -83,9 +87,9 @@ export const shelfEntries: ShelfEntry[] = [
   // u3 · nightstand
   read("u3", "the-silent-patient", "2026-10-03", 4),
   read("u3", "educated", "2026-09-04", 5),
-  read("u3", "dune", "2026-08-17", 4),
-  read("u3", "yellowface", "2026-07-25", 4),
-  read("u3", "mexican-gothic", "2026-06-19", 3.5),
+  read("u3", "dune", "2026-08-17", 4, "2026-10-10"),
+  read("u3", "yellowface", "2026-07-25", 4, "2026-10-10"),
+  read("u3", "mexican-gothic", "2026-06-19", 3.5, "2026-10-10"),
   read("u3", "the-thursday-murder-club", "2026-04-02", 4),
   read("u3", "gone-girl", "2026-02-11", 4.5),
   reading("u3", "atomic-habits", "2026-10-05", 120),
@@ -105,6 +109,8 @@ export const shelfEntries: ShelfEntry[] = [
   want("u4", "educated", "2026-06-30"),
 
   // u5 · inkandtea
+  want("u5", "yellowface", "2026-10-11"),
+  want("u5", "a-little-life", "2026-10-11"),
   read("u5", "fourth-wing", "2026-09-30", 4.5),
   read("u5", "the-midnight-library", "2026-09-06", 4),
   read("u5", "the-hobbit", "2026-08-25", 4.5),
@@ -119,6 +125,8 @@ export const shelfEntries: ShelfEntry[] = [
   want("u5", "dune", "2026-05-03"),
 
   // u6 · marginalia
+  read("u6", "the-midnight-library", "2026-10-10", 3.5),
+  read("u6", "the-thursday-murder-club", "2026-10-10", 4),
   read("u6", "circe", "2026-09-23", 5),
   read("u6", "fourth-wing", "2026-09-19", 3),
   read("u6", "piranesi", "2026-09-10", 5),
@@ -128,7 +136,14 @@ export const shelfEntries: ShelfEntry[] = [
   read("u6", "tomorrow-and-tomorrow-and-tomorrow", "2026-01-28", 4.5),
   read("u6", "educated", "2025-08-14", 4.5),
   reading("u6", "sapiens", "2026-10-01", 97),
+  want("u6", "the-silent-patient", "2026-10-09"),
+  want("u6", "project-hail-mary", "2026-10-09"),
   want("u6", "the-hobbit", "2026-09-26"),
   want("u6", "gone-girl", "2026-08-08"),
   want("u6", "beach-read", "2026-04-17"),
+
+  // u7 · alex.rivera (the signed-in reader in the prototype)
+  read("u7", "the-hobbit", "2026-08-20", 4.5),
+  reading("u7", "project-hail-mary", "2026-10-07", 140),
+  want("u7", "circe", "2026-10-01"),
 ];

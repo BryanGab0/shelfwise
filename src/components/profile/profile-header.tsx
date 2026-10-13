@@ -52,6 +52,7 @@ export function ProfileHeader({
           </p>
           <div className="mt-7 w-full">
             <ProfileConnections
+              userId={user.id}
               name={user.displayName}
               booksRead={booksRead}
               reviews={reviews}

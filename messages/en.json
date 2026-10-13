@@ -19,6 +19,7 @@
   },
   "Nav": {
     "label": "Main",
+    "feed": "Feed",
     "trending": "Trending",
     "topRated": "Top rated",
     "genres": "Genres",
@@ -27,6 +28,14 @@
   "Theme": {
     "toLight": "Switch to light theme",
     "toDark": "Switch to dark theme"
+  },
+  "Account": {
+    "menu": "Account menu",
+    "signedInAs": "Signed in as",
+    "feed": "Your feed",
+    "profile": "Profile",
+    "settings": "Settings",
+    "signOut": "Sign out"
   },
   "Home": {
     "heroTitle": "Every book you read, up in lights.",
@@ -244,6 +253,47 @@
     "back": "Back",
     "skip": "Skip for now",
     "finish": "Finish setup"
+  },
+  "Feed": {
+    "metaTitle": "Your feed · Shelfwise",
+    "metaDescription": "What the readers you follow are reading, rating and reviewing.",
+    "title": "Your feed",
+    "hint": "What the readers you follow are reading, rating and reviewing.",
+    "loading": "Loading your feed…",
+    "signedOutTitle": "Sign in to see your feed",
+    "signedOutBody": "Follow other readers and their ratings, reviews and shelves show up here.",
+    "emptyTitle": "Your feed is quiet for now",
+    "emptyBody": "Follow a few readers to see what they rate, review and put on their shelves.",
+    "emptyFollowing": "{count, plural, =0 {Follow at least one reader to fill your feed.} one {You follow # reader.} other {You follow # readers.}}",
+    "showFeed": "Show my feed",
+    "findReaders": "Search for more readers",
+    "suggestionsTitle": "Readers to follow",
+    "suggestionsHint": "Popular readers on Shelfwise.",
+    "noSuggestions": "You already follow every reader in the prototype.",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "noActivity": "The readers you follow haven't shared anything in the last 30 days.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "showMore": "Show more activity",
+    "caughtUp": "You're all caught up.",
+    "activity": {
+      "reviewed": "<user>{name}</user> reviewed <book>{title}</book>",
+      "reviewedMany": "<user>{name}</user> reviewed {count, plural, other {# books}}",
+      "rated": "<user>{name}</user> rated <book>{title}</book>",
+      "ratedMany": "<user>{name}</user> rated {count, plural, other {# books}}",
+      "finished": "<user>{name}</user> finished <book>{title}</book>",
+      "finishedMany": "<user>{name}</user> finished {count, plural, other {# books}}",
+      "started": "<user>{name}</user> started reading <book>{title}</book>",
+      "startedMany": "<user>{name}</user> started reading {count, plural, other {# books}}",
+      "shelved": "<user>{name}</user> added <book>{title}</book> to Want to Read",
+      "shelvedMany": "<user>{name}</user> added {count, plural, other {# books}} to Want to Read"
+    }
+  },
+  "Settings": {
+    "metaTitle": "Settings · Shelfwise",
+    "title": "Settings",
+    "hint": "Account, privacy and notification settings.",
+    "placeholder": "Settings are not part of the prototype yet. They arrive with real accounts."
   },
   "Legal": {
     "placeholder": "This page is a placeholder for the prototype. The final text will be published before launch.",

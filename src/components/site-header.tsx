@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { AccountMenu } from "./account-menu";
 import { SearchLink } from "./search-link";
 import { SiteNav } from "./site-nav";
 import { ThemeToggle } from "./theme-toggle";
@@ -25,15 +26,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1">
           <SearchLink />
           <ThemeToggle className="rounded-full hover:bg-muted" />
-          <Link
-            href="/sign-in"
-            className={cn(
-              "ml-2 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90",
-              focusRing,
-            )}
-          >
-            {t("Common.signIn")}
-          </Link>
+          <AccountMenu />
         </div>
       </div>
     </header>

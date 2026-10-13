@@ -82,7 +82,27 @@ export const users: User[] = [
     following: 142,
     readingGoal: { year: 2026, target: 12 },
   },
+  {
+    id: "u7",
+    username: "alex.rivera",
+    displayName: "Alex Rivera",
+    avatarColor: "#0F766E",
+    isPlus: false,
+    bio: "Just getting started on Shelfwise. Mostly science fiction and whatever my friends are reading.",
+    followers: 12,
+    following: 4,
+    readingGoal: { year: 2026, target: 12 },
+  },
 ];
+
+/**
+ * The prototype has no real accounts: signing in always signs in as this
+ * reader. A returning sign-in follows `viewerDefaultFollowing`; a new account
+ * from onboarding starts following no one.
+ */
+export const viewerId = "u7";
+
+export const viewerDefaultFollowing = ["u1", "u3", "u5", "u6"];
 
 export function getUser(id: string) {
   return users.find((u) => u.id === id);
