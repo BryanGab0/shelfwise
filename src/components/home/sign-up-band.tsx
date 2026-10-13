@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -12,15 +13,15 @@ export function SignUpBand() {
           {t("Home.ctaTitle")}
         </h2>
         <p className="mt-4 max-w-md opacity-85">{t("Home.ctaBody")}</p>
-        <button
-          type="button"
+        <Link
+          href="/sign-up"
           className={cn(
-            "mt-8 h-12 rounded-full bg-background px-7 font-semibold text-foreground hover:opacity-90",
+            "mt-8 inline-flex h-12 items-center rounded-full bg-background px-7 font-semibold text-foreground hover:opacity-90",
             focusRing,
           )}
         >
           {t("Common.signUp")}
-        </button>
+        </Link>
       </div>
     </section>
   );

@@ -44,13 +44,33 @@ export function SiteFooter() {
         </div>
         <div className="mt-10 flex items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground">
           <p>{t("Footer.copyright", { year: new Date().getFullYear() })}</p>
-          <a
-            href={LICENSE_URL}
-            aria-label={t("Footer.licenseLabel")}
-            className={cn("hover:text-foreground", focusRing)}
-          >
-            {t("Footer.license")}
-          </a>
+          <ul className="flex items-center gap-5">
+            <li>
+              <Link
+                href="/terms"
+                className={cn("hover:text-foreground", focusRing)}
+              >
+                {t("Footer.terms")}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/privacy"
+                className={cn("hover:text-foreground", focusRing)}
+              >
+                {t("Footer.privacy")}
+              </Link>
+            </li>
+            <li>
+              <a
+                href={LICENSE_URL}
+                aria-label={t("Footer.licenseLabel")}
+                className={cn("hover:text-foreground", focusRing)}
+              >
+                {t("Footer.license")}
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

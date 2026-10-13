@@ -25,15 +25,15 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1">
           <SearchLink />
           <ThemeToggle className="rounded-full hover:bg-muted" />
-          <button
-            type="button"
+          <Link
+            href="/sign-in"
             className={cn(
-              "ml-2 h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90",
+              "ml-2 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90",
               focusRing,
             )}
           >
             {t("Common.signIn")}
-          </button>
+          </Link>
         </div>
       </div>
     </header>

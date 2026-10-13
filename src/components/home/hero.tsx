@@ -1,33 +1,15 @@
 import { useTranslations } from "next-intl";
-import { books } from "@data/books";
-import { BookCover } from "@/components/book-cover";
+import { CoverWall } from "@/components/cover-wall";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 export function Hero() {
   const t = useTranslations("Home");
-  const rows = [books.slice(0, 7), books.slice(7, 14), books.slice(14)];
 
   return (
     <section className="relative isolate overflow-hidden">
-      {/* Decorative wall of covers sliding behind the headline. */}
-      <div
-        aria-hidden
-        className="absolute top-1/2 left-[-10%] -z-10 flex w-[180%] -translate-y-1/2 -rotate-[10deg] flex-col gap-4 opacity-70 md:left-[25%] md:w-[110%] md:opacity-100"
-      >
-        {rows.map((row, i) => (
-          <div key={i} className="cover-wall-row flex w-max gap-4">
-            {[...row, ...row].map((book, j) => (
-              <BookCover
-                key={`${book.id}-${j}`}
-                book={book}
-                className="w-28 rounded-md md:w-36"
-              />
-            ))}
-          </div>
-        ))}
-      </div>
+      <CoverWall className="top-1/2 left-[-10%] w-[180%] -translate-y-1/2 opacity-70 md:left-[25%] md:w-[110%] md:opacity-100" />
       <div
         aria-hidden
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/80 via-background/85 to-background md:bg-gradient-to-r md:from-background md:via-background/90 md:to-background/10"
@@ -40,15 +22,15 @@ export function Hero() {
           {t("heroBody")}
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
-          <button
-            type="button"
+          <Link
+            href="/sign-up"
             className={cn(
-              "h-12 rounded-full bg-primary px-7 font-semibold text-primary-foreground hover:opacity-90",
+              "inline-flex h-12 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground hover:opacity-90",
               focusRing,
             )}
           >
             {t("heroCta")}
-          </button>
+          </Link>
           <Link
             href="/trending"
             className={cn(
