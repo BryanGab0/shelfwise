@@ -1,8 +1,10 @@
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { browseLinks, licenseUrl } from "@/lib/nav";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { getCurrentYear } from "@/server/clock";
 
 export function SiteFooter() {
   const t = useTranslations();
@@ -49,7 +51,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="mt-10 flex items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground">
-          <p>{t("Footer.copyright", { year: new Date().getFullYear() })}</p>
+          <Copyright />
           <ul className="flex items-center gap-5">
             <li>
               <Link
@@ -81,4 +83,9 @@ export function SiteFooter() {
       </div>
     </footer>
   );
+}
+
+async function Copyright() {
+  const t = await getTranslations("Footer");
+  return <p>{t("copyright", { year: await getCurrentYear() })}</p>;
 }

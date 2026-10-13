@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { OnboardingFlow } from "@/components/auth/onboarding-flow";
 import { routing } from "@/i18n/routing";
+import { getCurrentYear } from "@/server/clock";
 
 export async function generateMetadata({
   params,
@@ -26,7 +27,7 @@ export default async function Page({
 
   return (
     <AuthShell books={books}>
-      <OnboardingFlow year={new Date().getFullYear()} />
+      <OnboardingFlow year={await getCurrentYear()} />
     </AuthShell>
   );
 }
