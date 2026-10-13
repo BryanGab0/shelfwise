@@ -1,7 +1,7 @@
 import { books } from "@data/books";
 import { users } from "@data/users";
 import { type Book, type User } from "@/types";
-import { bayesianRating } from "@/lib/books";
+import { bayesianRating, catalogAverageOf } from "@/lib/books";
 
 /** Lowercase, accent-free text so "Márquez" matches "marquez". */
 function normalize(text: string) {
@@ -24,12 +24,26 @@ function isbnDigits(query: string) {
  * fall back to the Bayesian rating.
  */
 export function searchBooks(query: string): Book[] {
+  return rankBooks(books, query, catalogAverageOf(books));
+}
+
+/** Readers whose name or username matches every word of the query. */
+export function searchUsers(query: string): User[] {
+  return rankUsers(users, query);
+}
+
+/** The search ranking of `searchBooks`, over the given catalog. */
+export function rankBooks(
+  catalog: Book[],
+  query: string,
+  catalogAverage: number,
+): Book[] {
   const words = tokens(query);
   if (words.length === 0) return [];
   const isbn = isbnDigits(query);
 
   const scored: { book: Book; score: number }[] = [];
-  for (const book of books) {
+  for (const book of catalog) {
     const title = normalize(`${book.title} ${book.subtitle ?? ""}`);
     const authors = normalize(book.authors.join(" "));
 
@@ -57,17 +71,19 @@ export function searchBooks(query: string): Book[] {
   return scored
     .sort(
       (a, b) =>
-        b.score - a.score || bayesianRating(b.book) - bayesianRating(a.book),
+        b.score - a.score ||
+        bayesianRating(b.book, catalogAverage) -
+          bayesianRating(a.book, catalogAverage),
     )
     .map(({ book }) => book);
 }
 
-/** Readers whose name or username matches every word of the query. */
-export function searchUsers(query: string): User[] {
+/** The reader ranking of `searchUsers`, over the given readers. */
+export function rankUsers(readers: User[], query: string): User[] {
   const words = tokens(query);
   if (words.length === 0) return [];
 
-  return users
+  return readers
     .filter((user) => {
       const text = normalize(`${user.displayName} ${user.username}`);
       return words.every((w) => text.includes(w));

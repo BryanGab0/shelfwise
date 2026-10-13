@@ -43,6 +43,12 @@ const paces: Record<MockPace, Pace> = {
 /** Mock dates are days ("2026-09-28"); they are stored at midnight UTC. */
 const day = (date: string) => new Date(`${date}T00:00:00Z`);
 
+/**
+ * Creation time for the n-th mock row, one second apart, so the catalog and
+ * the reader list keep the order of the mock files.
+ */
+const seedOrder = (n: number) => new Date(Date.UTC(2026, 0, 1) + n * 1000);
+
 /** Stars (0.5–5) to half-star units (1–10). */
 const halfStars = (stars: number) => Math.round(stars * 2);
 
@@ -83,7 +89,7 @@ export async function seedMockData(prisma: PrismaClient) {
       );
 
       await tx.book.createMany({
-        data: books.map((b) => ({
+        data: books.map((b, i) => ({
           id: b.id,
           slug: b.slug,
           isbn13: b.industryIdentifiers[0]?.identifier,
@@ -97,6 +103,7 @@ export async function seedMockData(prisma: PrismaClient) {
           coverUrl: b.imageLinks.thumbnail,
           coverSource: CoverSource.PLACEHOLDER,
           coverPalette: b.cover,
+          createdAt: seedOrder(i),
         })),
       });
       await tx.bookAuthor.createMany({
@@ -110,9 +117,10 @@ export async function seedMockData(prisma: PrismaClient) {
       });
       await tx.bookGenre.createMany({
         data: books.flatMap((b) =>
-          b.categories.map((genre) => ({
+          b.categories.map((genre, position) => ({
             bookId: b.id,
             genreId: genreIds.get(genre)!,
+            position,
           })),
         ),
       });
@@ -139,7 +147,7 @@ export async function seedMockData(prisma: PrismaClient) {
       // Readers.
       const onboardedAt = day("2026-01-01");
       await tx.user.createMany({
-        data: users.map((u) => ({
+        data: users.map((u, i) => ({
           id: u.id,
           email: mockEmail(u),
           emailVerified: onboardedAt,
@@ -149,6 +157,7 @@ export async function seedMockData(prisma: PrismaClient) {
           avatarColor: u.avatarColor,
           isPlus: u.isPlus,
           onboardedAt,
+          createdAt: seedOrder(i),
         })),
       });
       await tx.userSettings.createMany({
@@ -161,8 +170,16 @@ export async function seedMockData(prisma: PrismaClient) {
           target: u.readingGoal.target,
         })),
       });
-      // Follower counts on profiles are mock aggregates; only the viewer's
-      // default follows exist as rows.
+      // Follower counts on profiles are mock aggregates with no rows behind
+      // them, so they go straight into UserStats. Only the viewer's default
+      // follows exist as rows.
+      await tx.userStats.createMany({
+        data: users.map((u) => ({
+          userId: u.id,
+          followersCount: u.followers,
+          followingCount: u.following,
+        })),
+      });
       await tx.follow.createMany({
         data: viewerDefaultFollowing.map((followingId) => ({
           followerId: viewerId,
@@ -172,7 +189,7 @@ export async function seedMockData(prisma: PrismaClient) {
 
       // Shelves and ratings.
       await tx.shelfEntry.createMany({
-        data: shelfEntries.map((e) => ({
+        data: shelfEntries.map((e, i) => ({
           userId: e.userId,
           bookId: e.bookId,
           shelf: shelves[e.shelf],
@@ -180,6 +197,7 @@ export async function seedMockData(prisma: PrismaClient) {
           startedAt: e.shelf === "reading" ? day(e.addedAt) : undefined,
           finishedAt: e.finishedAt ? day(e.finishedAt) : undefined,
           currentPage: e.currentPage,
+          createdAt: seedOrder(i),
         })),
       });
 

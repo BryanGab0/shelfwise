@@ -5,11 +5,21 @@ import { books } from "@data/books";
 // catalog average in the Bayesian score.
 const BAYESIAN_MIN_RATINGS = 500;
 
-const catalogAverage =
-  books.reduce((sum, b) => sum + b.averageRating * b.ratingsCount, 0) /
-  books.reduce((sum, b) => sum + b.ratingsCount, 0);
+/** Average rating of the whole catalog, each book weighted by its ratings. */
+export function catalogAverageOf(list: Book[]) {
+  const count = list.reduce((sum, b) => sum + b.ratingsCount, 0);
+  if (count === 0) return 0;
+  return (
+    list.reduce((sum, b) => sum + b.averageRating * b.ratingsCount, 0) / count
+  );
+}
 
-export function bayesianRating(book: Book) {
+const mockCatalogAverage = catalogAverageOf(books);
+
+export function bayesianRating(
+  book: Book,
+  catalogAverage = mockCatalogAverage,
+) {
   const v = book.ratingsCount;
   const m = BAYESIAN_MIN_RATINGS;
   return (v / (v + m)) * book.averageRating + (m / (v + m)) * catalogAverage;
@@ -26,8 +36,14 @@ export function getTopRatedBooks(limit = 10) {
 }
 
 /** Books ordered by their Bayesian-weighted rating, best first. */
-export function sortByRating(list: Book[]) {
-  return [...list].sort((a, b) => bayesianRating(b) - bayesianRating(a));
+export function sortByRating(
+  list: Book[],
+  catalogAverage = mockCatalogAverage,
+) {
+  return [...list].sort(
+    (a, b) =>
+      bayesianRating(b, catalogAverage) - bayesianRating(a, catalogAverage),
+  );
 }
 
 export function getBooksByMood(mood: Mood) {
@@ -75,16 +91,27 @@ export function getRatingDistribution(book: Book) {
   return ratingSteps.map((rating, i) => ({ rating, count: counts[i] }));
 }
 
-/** Books sharing genres (weighted higher) and moods with the given book. */
 export function getSimilarBooks(book: Book, limit = 8) {
+  return rankSimilarBooks(book, books, mockCatalogAverage, limit);
+}
+
+/** Books sharing genres (weighted higher) and moods with the given book. */
+export function rankSimilarBooks(
+  book: Book,
+  candidates: Book[],
+  catalogAverage: number,
+  limit: number,
+) {
   const score = (other: Book) =>
     other.categories.filter((c) => book.categories.includes(c)).length * 2 +
     other.moods.filter((m) => book.moods.includes(m)).length;
 
-  return books
+  return candidates
     .filter((b) => b.id !== book.id && score(b) > 0)
     .sort(
-      (a, b) => score(b) - score(a) || bayesianRating(b) - bayesianRating(a),
+      (a, b) =>
+        score(b) - score(a) ||
+        bayesianRating(b, catalogAverage) - bayesianRating(a, catalogAverage),
     )
     .slice(0, limit);
 }
