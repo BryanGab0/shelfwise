@@ -1,7 +1,6 @@
 import { Target } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { monthsLeftInYear } from "@/lib/year-in-books";
 import { bigNumber, panel } from "./styles";
 
 type GoalProgressProps = {
@@ -9,10 +8,17 @@ type GoalProgressProps = {
   goal: { year: number; target: number };
   /** The year is still running, so the months left are shown. */
   current: boolean;
+  /** Whole months after the current one, for the pace line. */
+  monthsLeft: number;
 };
 
 /** Progress toward the yearly reading goal. */
-export function GoalProgress({ done, goal, current }: GoalProgressProps) {
+export function GoalProgress({
+  done,
+  goal,
+  current,
+  monthsLeft,
+}: GoalProgressProps) {
   const t = useTranslations("YearInBooks");
   const format = useFormatter();
   const ratio = Math.min(done / goal.target, 1);
@@ -65,7 +71,7 @@ export function GoalProgress({ done, goal, current }: GoalProgressProps) {
         {current && left > 0 && (
           <span className="text-muted-foreground">
             {" · "}
-            {t("goalMonthsLeft", { count: monthsLeftInYear })}
+            {t("goalMonthsLeft", { count: monthsLeft })}
           </span>
         )}
       </p>
