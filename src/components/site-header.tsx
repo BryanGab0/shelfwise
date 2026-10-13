@@ -1,16 +1,20 @@
-import { useTranslations } from "next-intl";
-import { getUser, viewerId } from "@data/users";
+import { getTranslations } from "next-intl/server";
+import { viewerId } from "@data/users";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { getUserById } from "@/server/queries";
 import { AccountMenu } from "./account-menu";
 import { SearchLink } from "./search-link";
 import { SiteNav } from "./site-nav";
 import { ThemeToggle } from "./theme-toggle";
 
-export function SiteHeader() {
-  const t = useTranslations();
-  const viewer = getUser(viewerId);
+export async function SiteHeader() {
+  // The simulated session always belongs to the mock viewer.
+  const [t, viewer] = await Promise.all([
+    getTranslations(),
+    getUserById(viewerId),
+  ]);
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className={cn(container, "flex h-16 items-center gap-8")}>
