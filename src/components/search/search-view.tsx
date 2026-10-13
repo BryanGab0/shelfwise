@@ -42,7 +42,9 @@ export function SearchView() {
     const url = new URL(window.location.href);
     if (value.trim()) url.searchParams.set("q", value);
     else url.searchParams.delete("q");
-    window.history.replaceState(null, "", url);
+    // A string, not the URL object: the service worker provider forwards this
+    // argument with postMessage, which cannot clone a URL.
+    window.history.replaceState(null, "", url.href);
   }
 
   const term = query.trim();
