@@ -273,7 +273,13 @@
       "pace": "Pages per day",
       "diversity": "Author diversity",
       "compare": "Year over year"
-    }
+    },
+    "spotlightTitle": "{period, select, current {The only book so far} other {The only book of {year}}}",
+    "ratingGiven": "Rating given",
+    "notRated": "Not rated",
+    "pagesLabel": "Pages",
+    "finished": "Finished",
+    "tags": "Genres and moods"
   },
   "Search": {
     "metaTitle": "Search · Shelfwise",

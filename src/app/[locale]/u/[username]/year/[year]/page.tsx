@@ -14,6 +14,7 @@ import { GoalProgress } from "@/components/year-in-books/goal-progress";
 import { Highlights } from "@/components/year-in-books/highlights";
 import { MonthChart } from "@/components/year-in-books/month-chart";
 import { ShareCards } from "@/components/year-in-books/share-cards";
+import { Spotlight } from "@/components/year-in-books/spotlight";
 import { TasteLists } from "@/components/year-in-books/taste-lists";
 import { Totals } from "@/components/year-in-books/totals";
 import { YearHero } from "@/components/year-in-books/year-hero";
@@ -69,6 +70,9 @@ export default function YearInBooksPage({
   const t = useTranslations("YearInBooks");
   const name = firstName(user);
   const period = recap.isCurrentYear ? "current" : "past";
+  // A single book gets its own spotlight chapter right after the totals.
+  const spotlight = recap.booksRead === 1;
+  const offset = spotlight ? 1 : 0;
 
   return (
     <>
@@ -93,9 +97,18 @@ export default function YearInBooksPage({
                 />
               )}
             </Chapter>
+            {spotlight && (
+              <Chapter
+                id="spotlight"
+                number={2}
+                title={t("spotlightTitle", { period, year: recap.year })}
+              >
+                <Spotlight item={recap.books[0]} />
+              </Chapter>
+            )}
             <Chapter
               id="months"
-              number={2}
+              number={2 + offset}
               title={t("monthsTitle")}
               hint={t("monthsHint", { period })}
             >
@@ -103,18 +116,22 @@ export default function YearInBooksPage({
             </Chapter>
             <Chapter
               id="taste"
-              number={3}
+              number={3 + offset}
               title={t("tasteTitle")}
               hint={t("tasteHint", { name })}
             >
               <TasteLists genres={recap.topGenres} moods={recap.topMoods} />
             </Chapter>
-            <Chapter id="highlights" number={4} title={t("highlightsTitle")}>
+            <Chapter
+              id="highlights"
+              number={4 + offset}
+              title={t("highlightsTitle")}
+            >
               <Highlights recap={recap} />
             </Chapter>
             <Chapter
               id="covers"
-              number={5}
+              number={5 + offset}
               title={t("coversTitle", { period, year: recap.year })}
               hint={t("coversHint", { count: recap.booksRead })}
             >
@@ -122,7 +139,7 @@ export default function YearInBooksPage({
             </Chapter>
             <Chapter
               id="share"
-              number={6}
+              number={6 + offset}
               title={t("shareTitle")}
               hint={t("shareHint")}
             >
