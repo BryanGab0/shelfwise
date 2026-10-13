@@ -45,10 +45,13 @@ All three follow the same product principles from the [roadmap](ROADMAP.md): cov
 | `foreground` | `#141737` | `#ECEEFB` | Text |
 | `muted-foreground` | `#5A5F84` | `#A3A8CF` | Secondary text |
 | `primary` | `#2D3488` ink blue | `#F4C152` marquee gold | Buttons, links |
-| `highlight` | `#A86F00` deep gold | `#F4C152` | Stars, ratings |
+| `highlight` | `#A86F00` deep gold | `#F4C152` | Stars, gold icons, large gold text |
+| `highlight-text` | `#8A5A00` dark gold | `#F4C152` | Small gold text (rating numbers) |
 | `border` | `#DDE0EF` | `#2B3060` | Hairlines |
 
-Dark mode is the flagship look. Light mode keeps the same ink blue and swaps the gold for a deeper shade to keep AA contrast on white.
+Dark mode is the flagship look. Light mode keeps the same ink blue and swaps the gold for a deeper shade.
+
+**Gold contrast rule (light theme).** `highlight` (`#A86F00`) reaches about 3.9:1 on the page and 4.2:1 on cards. That meets the WCAG 2.1 AA minimum of 3:1 for stars, icons and large text (24 px, or 18.5 px bold), so use it there. Small gold text needs 4.5:1, so it uses `highlight-text` (`#8A5A00`, 5.4:1 on the page and 5.9:1 on cards). `StarRating` already applies `text-highlight-text` to its number. In the dark theme both tokens are the same gold, which passes everywhere.
 
 ### Typography
 
@@ -67,6 +70,11 @@ Dark mode is the flagship look. Light mode keeps the same ink blue and swaps the
 - 4 px base grid. Sections are separated by 64 px on mobile and 96 px on desktop.
 - Full-bleed rails with a 16 px gutter on mobile and a 1200 px content column on desktop.
 - Cover widths: 128 px on mobile rails, 168 px on desktop.
+
+### Book page
+
+- Route `/book/[slug]`. The hero shows the cover at 192 px on mobile and 256 px on desktop.
+- A soft light in the cover's color sits behind the top of the page (`.cover-glow` in `globals.css`). It keeps the cover's hue with a fixed lightness per theme and capped chroma, so dark covers never turn into a gray smudge in light mode. When the cover background is close to gray, the accent color is used instead. The light is taller than the hero and fades out through a mask, so it never ends in a hard edge.
 
 ---
 

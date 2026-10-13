@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import type { Book } from "@data/books";
 import { BookCover } from "@/components/book-cover";
 import { StarRating } from "@/components/star-rating";
+import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
@@ -14,6 +15,8 @@ type BookRailProps = {
   books: Book[];
   /** Shows the position as a large outlined number behind each cover. */
   ranked?: boolean;
+  /** Shows the "See all" link next to the heading. */
+  seeAll?: boolean;
 };
 
 export function BookRail({
@@ -22,6 +25,7 @@ export function BookRail({
   hint,
   books,
   ranked = false,
+  seeAll = true,
 }: BookRailProps) {
   const t = useTranslations("Common");
 
@@ -32,7 +36,12 @@ export function BookRail({
       className="scroll-mt-20 pt-16 md:pt-24"
     >
       <div className={container}>
-        <SectionHeading id={`${id}-heading`} title={title} hint={hint} />
+        <SectionHeading
+          id={`${id}-heading`}
+          title={title}
+          hint={hint}
+          seeAll={seeAll}
+        />
       </div>
       <ol
         className={cn(
@@ -50,19 +59,26 @@ export function BookRail({
                 {i + 1}
               </span>
             )}
-            <article className="relative w-32 md:w-40">
+            <article className="group relative w-32 md:w-40">
               {ranked && (
                 <span className="sr-only">{t("rank", { rank: i + 1 })}</span>
               )}
               <BookCover
                 book={book}
-                className="rounded-md shadow-[0_18px_36px_-18px_var(--glow)] transition-transform motion-safe:hover:-translate-y-1"
+                className="rounded-md shadow-[0_18px_36px_-18px_var(--glow)] transition-transform motion-safe:group-hover:-translate-y-1"
                 style={{ "--glow": book.cover.background } as CSSProperties}
               />
               <h3 className="mt-3 line-clamp-1 text-sm font-semibold">
-                <a href="#" className={cn("hover:underline", focusRing)}>
+                {/* The link covers the whole card, cover included. */}
+                <Link
+                  href={`/book/${book.slug}`}
+                  className={cn(
+                    "rounded-sm group-hover:underline after:absolute after:inset-0 after:rounded-md",
+                    focusRing,
+                  )}
+                >
                   {book.title}
-                </a>
+                </Link>
               </h3>
               <p className="line-clamp-1 text-xs text-muted-foreground">
                 {book.authors.join(", ")}

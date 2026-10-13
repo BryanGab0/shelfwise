@@ -6,10 +6,12 @@ export function SectionHeading({
   id,
   title,
   hint,
+  seeAll = true,
 }: {
   id: string;
   title: string;
   hint?: string;
+  seeAll?: boolean;
 }) {
   const t = useTranslations("Common");
 
@@ -24,15 +26,17 @@ export function SectionHeading({
         </h2>
         {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
       </div>
-      <a
-        href="#"
-        className={cn(
-          "shrink-0 text-sm font-semibold text-primary hover:underline",
-          focusRing,
-        )}
-      >
-        {t("seeAll")}
-      </a>
+      {seeAll && (
+        <a
+          href="#"
+          className={cn(
+            "shrink-0 text-sm font-semibold text-primary hover:underline",
+            focusRing,
+          )}
+        >
+          {t("seeAll")}
+        </a>
+      )}
     </div>
   );
 }

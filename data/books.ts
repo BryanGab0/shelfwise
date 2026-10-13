@@ -2,6 +2,8 @@
 // Catalog fields mirror the Google Books `volumeInfo` shape; ratings, moods,
 // pace and weekly activity are Shelfwise community data.
 
+import { uniqueBookSlug } from "@/lib/slug";
+
 export const genres = [
   "science-fiction",
   "fantasy",
@@ -35,6 +37,8 @@ export type CoverMotif = "band" | "circle" | "stripes" | "frame" | "plain";
 
 export type Book = {
   id: string;
+  /** Unique URL slug, set once when the book enters the catalog. */
+  slug: string;
   title: string;
   subtitle?: string;
   authors: string[];
@@ -63,7 +67,7 @@ export type Book = {
 
 type BookInput = Omit<
   Book,
-  "imageLinks" | "industryIdentifiers" | "language"
+  "slug" | "imageLinks" | "industryIdentifiers" | "language"
 > & {
   isbn13: string;
 };
@@ -74,7 +78,7 @@ function placeholderCover(title: string, background: string, fg: string) {
   return `https://placehold.co/400x600/${bg}/${fg.replace("#", "")}.png?text=${text}`;
 }
 
-function book({ isbn13, ...input }: BookInput): Book {
+function book({ isbn13, ...input }: BookInput): Omit<Book, "slug"> {
   return {
     ...input,
     language: "en",
@@ -89,7 +93,18 @@ function book({ isbn13, ...input }: BookInput): Book {
   };
 }
 
-export const books: Book[] = [
+// Slugs are assigned in catalog order, so a book that is already cached keeps
+// its slug when a later book shares the title.
+function withSlugs(list: Omit<Book, "slug">[]): Book[] {
+  const taken = new Set<string>();
+  return list.map((b) => {
+    const slug = uniqueBookSlug(b, taken);
+    taken.add(slug);
+    return { ...b, slug };
+  });
+}
+
+export const books: Book[] = withSlugs([
   book({
     id: "project-hail-mary",
     title: "Project Hail Mary",
@@ -553,4 +568,4 @@ export const books: Book[] = [
     moods: ["funny", "mysterious"],
     pace: "medium",
   }),
-];
+]);

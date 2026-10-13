@@ -18,6 +18,7 @@
     var(--font-bricolage-grotesque), ui-sans-serif, system-ui, sans-serif;
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-text: var(--highlight-text);
   --color-shelf: var(--shelf);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -76,6 +77,9 @@
   --destructive: oklch(0.577 0.245 27.325);
   --highlight: #a86f00;
   --highlight-foreground: #ffffff;
+  /* Gold for small text: --highlight is only 3:1 on light surfaces, enough
+     for stars, icons and large text but not for small text (4.5:1). */
+  --highlight-text: #8a5a00;
   --border: #dde0ef;
   --input: #dde0ef;
   --ring: #2d3488;
@@ -115,6 +119,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --highlight: #f4c152;
   --highlight-foreground: #121534;
+  --highlight-text: #f4c152;
   --border: #2b3060;
   --input: #2b3060;
   --ring: #f4c152;
@@ -173,5 +178,34 @@
 @media (prefers-reduced-motion: reduce) {
   .cover-wall-row {
     animation: none;
+  }
+}
+
+/* Book page: light in the cover's color behind the hero. The color keeps the
+   cover's hue but gets a fixed lightness per theme and a capped chroma, so
+   dark covers do not turn gray on the light theme. The mask fades it out. */
+.cover-glow {
+  --glow-color: oklch(from var(--glow) 0.86 clamp(0.05, c, 0.1) h / 0.6);
+  background: radial-gradient(
+    ellipse 90% 55% at 50% 0%,
+    var(--glow-color),
+    color-mix(in oklab, var(--glow-color) 45%, transparent) 50%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+}
+
+.dark .cover-glow {
+  --glow-color: oklch(from var(--glow) 0.42 clamp(0.05, c, 0.12) h / 0.65);
+}
+
+@media (min-width: 48rem) {
+  .cover-glow {
+    background: radial-gradient(
+      ellipse 55% 70% at 18% 0%,
+      var(--glow-color),
+      color-mix(in oklab, var(--glow-color) 45%, transparent) 50%,
+      transparent 100%
+    );
   }
 }

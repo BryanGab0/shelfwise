@@ -70,5 +70,51 @@
     "mysterious": "Mysterious",
     "reflective": "Reflective",
     "tense": "Tense"
+  },
+  "Book": {
+    "metaTitle": "{title} by {author} · Shelfwise",
+    "by": "by {author}",
+    "ratingsCount": "{count, plural, one {# rating} other {# ratings}}",
+    "reviewsCount": "{count, plural, one {# review} other {# reviews}}",
+    "shelf": {
+      "label": "Add to shelf",
+      "wantToRead": "Want to read",
+      "reading": "Reading",
+      "read": "Read",
+      "saved": "Saved to {shelf}.",
+      "removed": "Removed from {shelf}.",
+      "hint": "A book sits on one shelf at a time. Tap again to remove it."
+    },
+    "synopsis": "Synopsis",
+    "moods": "Moods",
+    "moodsHint": "How readers say this book feels.",
+    "pace": "Pace",
+    "paces": {
+      "slow": "Slow",
+      "medium": "Medium",
+      "fast": "Fast"
+    },
+    "ratings": "Ratings",
+    "distributionLabel": "Rating distribution",
+    "distributionStep": "{rating, plural, one {# star} other {# stars}}, {count, plural, one {# rating} other {# ratings}}",
+    "details": "Details",
+    "publisher": "Publisher",
+    "published": "Published",
+    "pages": "Pages",
+    "pageCount": "{count, plural, one {# page} other {# pages}}",
+    "isbn": "ISBN",
+    "genres": "Genres",
+    "reviews": "Reviews",
+    "noReviews": "No reviews yet. Be the first to write one.",
+    "writeReview": "Write a review",
+    "spoilerWarning": "This review contains spoilers.",
+    "showSpoiler": "Show review",
+    "hideSpoiler": "Hide review",
+    "plusBadge": "Plus",
+    "plusBadgeLabel": "Shelfwise Plus supporter",
+    "like": "Like review by {name}",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "similar": "Similar books",
+    "similarHint": "Shares genres and moods with {title}."
   }
 }

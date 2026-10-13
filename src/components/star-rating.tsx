@@ -46,7 +46,11 @@ export function StarRating({
         })}
       </span>
       {showValue && (
-        <span aria-hidden className="font-semibold tabular-nums">
+        // Small gold text needs the darker tone for 4.5:1 in the light theme.
+        <span
+          aria-hidden
+          className="font-semibold text-highlight-text tabular-nums"
+        >
           {rating}
         </span>
       )}
