@@ -1,15 +1,15 @@
-import { getUser, viewerEmail, viewerId } from "@data/users";
+import { viewerEmail, viewerId } from "@data/users";
 import type { Metadata } from "next";
-import { hasLocale, useTranslations } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { use } from "react";
 import { PageHeader } from "@/components/listing/page-header";
 import { PageShell } from "@/components/listing/page-shell";
 import { SettingsView } from "@/components/settings/settings-view";
 import { routing } from "@/i18n/routing";
 import { container } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { getUserById } from "@/server/queries";
 
 export async function generateMetadata({
   params,
@@ -21,19 +21,24 @@ export async function generateMetadata({
   return { title: t("metaTitle") };
 }
 
-export default function SettingsPage({
+export default async function SettingsPage({
   params,
 }: PageProps<"/[locale]/settings">) {
-  const { locale } = use(params);
+  const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const t = useTranslations("Settings");
+  // The simulated session always belongs to the mock viewer; its email stays
+  // with the session until real sign-in exists.
+  const [t, viewer] = await Promise.all([
+    getTranslations("Settings"),
+    getUserById(viewerId),
+  ]);
 
   return (
     <PageShell>
       <PageHeader title={t("title")} hint={t("hint")} />
       <div className={cn(container, "pt-2")}>
-        <SettingsView viewer={getUser(viewerId)} email={viewerEmail} />
+        <SettingsView viewer={viewer} email={viewerEmail} />
       </div>
     </PageShell>
   );

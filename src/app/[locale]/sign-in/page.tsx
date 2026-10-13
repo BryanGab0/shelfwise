@@ -1,4 +1,3 @@
-import { books } from "@data/books";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -6,6 +5,7 @@ import { notFound } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { routing } from "@/i18n/routing";
+import { getAllBooks } from "@/server/queries";
 
 export async function generateMetadata({
   params,
@@ -23,7 +23,7 @@ export default async function Page({ params }: PageProps<"/[locale]/sign-in">) {
   setRequestLocale(locale);
 
   return (
-    <AuthShell books={books}>
+    <AuthShell books={await getAllBooks()}>
       <AuthForm mode="signIn" />
     </AuthShell>
   );
