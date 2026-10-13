@@ -15,7 +15,7 @@ concurrency:
 jobs:
   checks:
     name: Lint, types, unit tests and dependencies
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,7 +32,7 @@ jobs:
 
   database:
     name: Migrations, seed and integration tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       # Throwaway database that only exists while this job runs.
       postgres:
@@ -66,7 +66,7 @@ jobs:
 
   e2e:
     name: Build and end-to-end tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
