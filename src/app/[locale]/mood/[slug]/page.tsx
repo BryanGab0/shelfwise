@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { hasLocale, useTranslations } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { use } from "react";
 import { moods } from "@/types";
 import { MoodChips } from "@/components/home/mood-list";
 import { BookGrid } from "@/components/listing/book-grid";
 import { PageHeader } from "@/components/listing/page-header";
 import { PageShell } from "@/components/listing/page-shell";
 import { routing } from "@/i18n/routing";
-import { getBooksByMood, getMoodCounts, sortByRating } from "@/lib/books";
 import { container } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { getBooksByMood, getMoodCounts, sortByRating } from "@/server/queries";
 
 function parseMood(slug: string) {
   return moods.find((m) => m === slug);
@@ -38,15 +37,18 @@ export async function generateMetadata({
   };
 }
 
-export default function MoodPage({
+export default async function MoodPage({
   params,
 }: PageProps<"/[locale]/mood/[slug]">) {
-  const { locale, slug } = use(params);
+  const { locale, slug } = await params;
   const mood = parseMood(slug);
   if (!hasLocale(routing.locales, locale) || !mood) notFound();
   setRequestLocale(locale);
-  const t = useTranslations();
-  const list = sortByRating(getBooksByMood(mood));
+  const [t, counts, list] = await Promise.all([
+    getTranslations(),
+    getMoodCounts(),
+    getBooksByMood(mood).then(sortByRating),
+  ]);
 
   return (
     <PageShell>
@@ -71,7 +73,7 @@ export default function MoodPage({
         >
           {t("Browse.otherMoods")}
         </h2>
-        <MoodChips counts={getMoodCounts()} current={mood} />
+        <MoodChips counts={counts} current={mood} />
       </section>
     </PageShell>
   );
