@@ -177,5 +177,22 @@
     "recentReviews": "Recent reviews",
     "recentReviewsHint": "The latest books {name} wrote about.",
     "noReviews": "{name} hasn't written any reviews yet."
+  },
+  "Search": {
+    "metaTitle": "Search · Shelfwise",
+    "metaDescription": "Search books by title, author or ISBN, and find other readers.",
+    "title": "Search",
+    "hint": "Find books by title, author or ISBN, and readers by name.",
+    "label": "Search books and readers",
+    "placeholder": "Title, author, ISBN or reader",
+    "clear": "Clear search",
+    "status": "{books, plural, =0 {No books} one {# book} other {# books}} and {readers, plural, =0 {no readers} one {# reader} other {# readers}} found.",
+    "statusEmpty": "No results for {query}.",
+    "booksTitle": "Books",
+    "readersTitle": "Readers",
+    "popularTitle": "Where to start",
+    "emptyTitle": "Nothing found for “{query}”",
+    "emptyBody": "Check the spelling, try fewer words or search by author or ISBN. Or start from one of these.",
+    "emptySuggestions": "Try something popular"
   }
 }

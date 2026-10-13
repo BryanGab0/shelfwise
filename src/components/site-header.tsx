@@ -1,8 +1,8 @@
-import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { SearchLink } from "./search-link";
 import { SiteNav } from "./site-nav";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -23,16 +23,7 @@ export function SiteHeader() {
         </Link>
         <SiteNav />
         <div className="ml-auto flex items-center gap-1">
-          <button
-            type="button"
-            aria-label={t("Common.search")}
-            className={cn(
-              "inline-flex size-10 items-center justify-center rounded-full hover:bg-muted",
-              focusRing,
-            )}
-          >
-            <Search className="size-5" />
-          </button>
+          <SearchLink />
           <ThemeToggle className="rounded-full hover:bg-muted" />
           <button
             type="button"
