@@ -1,8 +1,8 @@
 "use client";
 
+import type { User } from "@/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { getUser, viewerId } from "@data/users";
 import { Link } from "@/i18n/navigation";
 import { signOut, useSession } from "@/lib/session";
 import { focusRing } from "@/lib/styles";
@@ -25,11 +25,16 @@ const SECTIONS = [
 ] as const;
 
 /** Settings for the simulated session: signed out, loading or the full form set. */
-export function SettingsView() {
+export function SettingsView({
+  viewer,
+  email,
+}: {
+  viewer?: User;
+  email: string;
+}) {
   const t = useTranslations("Settings");
   const session = useSession();
   const [deleted, setDeleted] = useState(false);
-  const viewer = getUser(viewerId);
 
   // Checked first: deleting also ends the session, which would otherwise show
   // the signed-out card instead of the goodbye message.
@@ -73,7 +78,7 @@ export function SettingsView() {
       </nav>
       <div className="max-w-2xl space-y-6 md:max-w-none">
         <ProfileSection viewer={viewer} />
-        <AccountSection />
+        <AccountSection email={email} />
         <ReadingSection viewer={viewer} />
         <PreferencesSection />
         <PrivacySection />

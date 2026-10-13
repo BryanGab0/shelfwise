@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { books, type Book } from "@data/books";
+import { books } from "@data/books";
+import { type Book } from "@/types";
 import {
   bayesianRating,
   getRatingDistribution,

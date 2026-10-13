@@ -3,7 +3,7 @@ import { hasLocale, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { use } from "react";
-import { moods } from "@data/books";
+import { moods } from "@/types";
 import { BookRail } from "@/components/home/book-rail";
 import { MoodChips } from "@/components/home/mood-list";
 import { PageHeader } from "@/components/listing/page-header";

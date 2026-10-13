@@ -1,3 +1,4 @@
+import { books } from "@data/books";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -22,7 +23,7 @@ export default async function Page({ params }: PageProps<"/[locale]/sign-in">) {
   setRequestLocale(locale);
 
   return (
-    <AuthShell>
+    <AuthShell books={books}>
       <AuthForm mode="signIn" />
     </AuthShell>
   );

@@ -1,4 +1,5 @@
-import { books, genres, type Book, type Genre, type Mood } from "@data/books";
+import { genres, type Book, type Genre, type Mood } from "@/types";
+import { books } from "@data/books";
 
 // Number of ratings a book needs before its own average outweighs the
 // catalog average in the Bayesian score.

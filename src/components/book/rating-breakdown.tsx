@@ -1,5 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
-import type { Book } from "@data/books";
+import { type Book } from "@/types";
 import { StarRating } from "@/components/star-rating";
 import { getRatingDistribution } from "@/lib/books";
 import { RatingHistogram } from "./rating-histogram";

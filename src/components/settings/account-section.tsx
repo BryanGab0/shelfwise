@@ -3,15 +3,14 @@
 import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
-import { viewerEmail } from "@data/users";
 import { SettingsSection } from "./settings-section";
 import { EMAIL_PATTERN, fieldInput, primaryButton } from "./styles";
 import { cn } from "@/lib/utils";
 
 /** Email address. Sign-in is by magic link, so there is no password to manage. */
-export function AccountSection() {
+export function AccountSection({ email: current }: { email: string }) {
   const t = useTranslations("Settings.account");
-  const [email, setEmail] = useState(viewerEmail);
+  const [email, setEmail] = useState(current);
   const [error, setError] = useState<"required" | "invalid" | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -27,7 +26,7 @@ export function AccountSection() {
     setError(problem);
     setSentTo(null);
     if (problem) inputRef.current?.focus();
-    else if (value !== viewerEmail) setSentTo(value);
+    else if (value !== current) setSentTo(value);
   }
 
   return (

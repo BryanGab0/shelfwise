@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { User } from "@data/users";
+import { type User } from "@/types";
 import { PlusBadge } from "@/components/plus-badge";
 import { UserAvatar } from "@/components/user-avatar";
 import { container } from "@/lib/styles";
@@ -10,6 +10,7 @@ type ProfileHeaderProps = {
   user: User;
   booksRead: number;
   reviews: number;
+  viewerId: string;
 };
 
 /** Avatar, name, bio, counters and the Follow button. */
@@ -17,6 +18,7 @@ export function ProfileHeader({
   user,
   booksRead,
   reviews,
+  viewerId,
 }: ProfileHeaderProps) {
   return (
     <section aria-labelledby="profile-name">
@@ -53,6 +55,7 @@ export function ProfileHeader({
           <div className="mt-7 w-full">
             <ProfileConnections
               userId={user.id}
+              viewerId={viewerId}
               name={user.displayName}
               booksRead={booksRead}
               reviews={reviews}

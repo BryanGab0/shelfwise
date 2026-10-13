@@ -1,6 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
-import { books } from "@data/books";
-import type { Review } from "@data/reviews";
+import type { Book, Review } from "@/types";
 import { LikeButton } from "@/components/book/like-button";
 import { SpoilerText } from "@/components/book/spoiler-text";
 import { BookCover } from "@/components/book-cover";
@@ -12,10 +11,11 @@ import { cn } from "@/lib/utils";
 type ProfileReviewsProps = {
   reviews: Review[];
   name: string;
+  books: Book[];
 };
 
 /** The reader's latest reviews, each with the book it is about. */
-export function ProfileReviews({ reviews, name }: ProfileReviewsProps) {
+export function ProfileReviews({ reviews, name, books }: ProfileReviewsProps) {
   const t = useTranslations("Profile");
 
   if (reviews.length === 0) {
@@ -30,14 +30,22 @@ export function ProfileReviews({ reviews, name }: ProfileReviewsProps) {
     <ul className="divide-y divide-border border-y border-border">
       {reviews.map((review) => (
         <li key={review.id}>
-          <ProfileReviewCard review={review} name={name} />
+          <ProfileReviewCard review={review} name={name} books={books} />
         </li>
       ))}
     </ul>
   );
 }
 
-function ProfileReviewCard({ review, name }: { review: Review; name: string }) {
+function ProfileReviewCard({
+  review,
+  name,
+  books,
+}: {
+  review: Review;
+  name: string;
+  books: Book[];
+}) {
   const format = useFormatter();
   const book = books.find((b) => b.id === review.bookId);
   if (!book) return null;

@@ -3,8 +3,10 @@ import { hasLocale, useFormatter, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { use } from "react";
-import { books, type Book } from "@data/books";
+import { books } from "@data/books";
 import { getReviewsForBook } from "@data/reviews";
+import { users } from "@data/users";
+import { type Book } from "@/types";
 import { BookHero, CoverGlow } from "@/components/book/book-hero";
 import { RatingBreakdown } from "@/components/book/rating-breakdown";
 import { ReviewList } from "@/components/book/review-list";
@@ -76,7 +78,7 @@ export default function BookPage({
             </div>
             <BookDetails book={book} />
           </aside>
-          <ReviewList reviews={getReviewsForBook(book.id)} />
+          <ReviewList reviews={getReviewsForBook(book.id)} readers={users} />
         </div>
         <BookRail
           id="similar"

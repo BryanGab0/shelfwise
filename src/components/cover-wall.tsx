@@ -1,15 +1,15 @@
-import { books as catalog, type Book } from "@data/books";
+import { type Book } from "@/types";
 import { BookCover } from "@/components/book-cover";
 import { cn } from "@/lib/utils";
 
 type CoverWallProps = {
   /** Covers to show; short lists repeat to fill the rows. */
-  books?: Book[];
+  books: Book[];
   className?: string;
 };
 
 /** Decorative tilted wall of covers sliding sideways. Position it with `className`. */
-export function CoverWall({ books = catalog, className }: CoverWallProps) {
+export function CoverWall({ books, className }: CoverWallProps) {
   const filled = Array.from(
     { length: Math.max(books.length, 20) },
     (_, i) => books[i % books.length],

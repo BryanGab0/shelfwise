@@ -1,9 +1,9 @@
 "use client";
 
+import type { User } from "@/types";
 import { Menu } from "@base-ui/react/menu";
 import { LogOut, Rss, Settings, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { getUser, viewerId } from "@data/users";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,11 +20,10 @@ import { cn } from "@/lib/utils";
 const itemClass = "gap-2.5 px-2.5 py-2 text-sm font-medium";
 
 /** "Sign in" for visitors; the avatar with the account menu once signed in. */
-export function AccountMenu() {
+export function AccountMenu({ viewer }: { viewer?: User }) {
   const t = useTranslations();
   const router = useRouter();
   const session = useSession();
-  const viewer = getUser(viewerId);
 
   // Keeps the header from jumping while the stored session is read.
   if (session.status === "loading") {

@@ -1,7 +1,8 @@
-import { books, type Book } from "@data/books";
-import { reviews, type Review } from "@data/reviews";
+import { type Book, type Review, type User } from "@/types";
+import { books } from "@data/books";
+import { reviews } from "@data/reviews";
 import { shelfEntries } from "@data/shelves";
-import { users, type User } from "@data/users";
+import { users } from "@data/users";
 
 // Activity feed built from the mock reviews and shelves. In the real app this
 // becomes an activity table; the grouping rules stay the same.

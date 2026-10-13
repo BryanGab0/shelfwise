@@ -1,6 +1,6 @@
 import { BookmarkPlus, BookOpen, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ShelfId } from "@data/shelves";
+import { type ShelfId } from "@/types";
 import { BookCover } from "@/components/book-cover";
 import { StarRating } from "@/components/star-rating";
 import { Link } from "@/i18n/navigation";

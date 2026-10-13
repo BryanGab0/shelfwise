@@ -2,23 +2,7 @@
 // three system shelves per reader. Ratings on finished books match the
 // reader's reviews in `reviews.ts`.
 
-export const shelfIds = ["wantToRead", "reading", "read"] as const;
-
-export type ShelfId = (typeof shelfIds)[number];
-
-export type ShelfEntry = {
-  userId: string;
-  bookId: string;
-  shelf: ShelfId;
-  addedAt: string;
-  /** Current page, for books on the Reading shelf. */
-  currentPage?: number;
-  /** Finish date and optional rating, for books on the Read shelf. */
-  finishedAt?: string;
-  rating?: number;
-  /** When the rating was given, if later than the finish date. */
-  ratedAt?: string;
-};
+import type { ShelfEntry } from "@/types";
 
 function read(
   userId: string,

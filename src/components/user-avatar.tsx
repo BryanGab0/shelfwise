@@ -1,4 +1,4 @@
-import type { User } from "@data/users";
+import { type User } from "@/types";
 import { cn } from "@/lib/utils";
 
 /** Initials on the reader's color. Decorative: the name is always nearby. */

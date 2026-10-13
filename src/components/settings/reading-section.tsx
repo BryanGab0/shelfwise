@@ -2,8 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import { genres, moods } from "@data/books";
-import type { User } from "@data/users";
+import { genres, moods, type User } from "@/types";
 import { ChoiceChips, toggle } from "@/components/choice-chips";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";

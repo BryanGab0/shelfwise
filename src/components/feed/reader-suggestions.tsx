@@ -3,7 +3,7 @@
 import { Check, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { User } from "@data/users";
+import { type User } from "@/types";
 import { PlusBadge } from "@/components/plus-badge";
 import { UserAvatar } from "@/components/user-avatar";
 import { Link } from "@/i18n/navigation";

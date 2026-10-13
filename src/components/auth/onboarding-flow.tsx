@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { genres, moods } from "@data/books";
+import { genres, moods } from "@/types";
 import { ChoiceChips, toggle } from "@/components/choice-chips";
 import { useRouter } from "@/i18n/navigation";
 import { signIn } from "@/lib/session";

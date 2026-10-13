@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
+import { genres } from "@/types";
 import { BookGrid } from "@/components/listing/book-grid";
 import { Link } from "@/i18n/navigation";
-import { genres } from "@data/books";
 import { getGenresWithBooks, getTrendingBooks } from "@/lib/books";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";

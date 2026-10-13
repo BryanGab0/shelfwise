@@ -3,7 +3,7 @@
 import { Trash2, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { User } from "@data/users";
+import { type User } from "@/types";
 import { UserAvatar } from "@/components/user-avatar";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";

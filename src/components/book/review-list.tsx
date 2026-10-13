@@ -1,6 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
-import type { Review } from "@data/reviews";
-import { getUser } from "@data/users";
+import type { Review, User } from "@/types";
 import { PlusBadge } from "@/components/plus-badge";
 import { StarRating } from "@/components/star-rating";
 import { UserAvatar } from "@/components/user-avatar";
@@ -10,7 +9,13 @@ import { cn } from "@/lib/utils";
 import { LikeButton } from "./like-button";
 import { SpoilerText } from "./spoiler-text";
 
-export function ReviewList({ reviews }: { reviews: Review[] }) {
+export function ReviewList({
+  reviews,
+  readers,
+}: {
+  reviews: Review[];
+  readers: User[];
+}) {
   const t = useTranslations("Book");
 
   return (
@@ -45,7 +50,10 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
         <ul className="divide-y divide-border border-y border-border">
           {reviews.map((review) => (
             <li key={review.id}>
-              <ReviewCard review={review} />
+              <ReviewCard
+                review={review}
+                reader={readers.find((u) => u.id === review.userId)}
+              />
             </li>
           ))}
         </ul>
@@ -54,9 +62,14 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
   );
 }
 
-function ReviewCard({ review }: { review: Review }) {
+function ReviewCard({
+  review,
+  reader: user,
+}: {
+  review: Review;
+  reader?: User;
+}) {
   const format = useFormatter();
-  const user = getUser(review.userId);
   if (!user) return null;
 
   const body = <p className="leading-relaxed">{review.body}</p>;

@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
-import type { Book } from "@data/books";
+import { type Book } from "@/types";
 import { BookCover } from "@/components/book-cover";
 import { Link } from "@/i18n/navigation";
 import { focusRing } from "@/lib/styles";

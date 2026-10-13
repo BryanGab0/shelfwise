@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { use } from "react";
 import { getReviewsByUser } from "@data/reviews";
-import { getUserByUsername, users } from "@data/users";
+import { books } from "@data/books";
+import { getUserByUsername, users, viewerId } from "@data/users";
 import { SectionHeading } from "@/components/home/section-heading";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileReviews } from "@/components/profile/profile-reviews";
@@ -63,6 +64,7 @@ export default function ProfilePage({
           user={user}
           booksRead={shelves.read.length}
           reviews={reviews.length}
+          viewerId={viewerId}
         />
         <ProfileSection
           id="shelves"
@@ -98,6 +100,7 @@ export default function ProfilePage({
           <ProfileReviews
             reviews={reviews.slice(0, RECENT_REVIEWS)}
             name={user.displayName}
+            books={books}
           />
         </ProfileSection>
       </main>

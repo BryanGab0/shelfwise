@@ -1,9 +1,9 @@
 "use client";
 
+import { type User } from "@/types";
 import { Download, FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import type { User } from "@data/users";
 import { DeleteAccount } from "./delete-account";
 import { SettingsSection } from "./settings-section";
 import { outlineButton, primaryButton } from "./styles";
