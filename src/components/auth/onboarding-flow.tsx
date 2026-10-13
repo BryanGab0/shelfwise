@@ -1,9 +1,9 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { genres, moods } from "@data/books";
+import { ChoiceChips, toggle } from "@/components/choice-chips";
 import { useRouter } from "@/i18n/navigation";
 import { signIn } from "@/lib/session";
 import { focusRing } from "@/lib/styles";
@@ -13,46 +13,6 @@ import { AuthCard } from "./auth-shell";
 const STEPS = ["genres", "moods", "goal"] as const;
 const GOAL_PRESETS = [12, 24, 52] as const;
 const MAX_GOAL = 365;
-
-function toggle<T>(list: T[], item: T) {
-  return list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
-}
-
-function ChoiceChips({
-  labelledBy,
-  options,
-  selected,
-  onToggle,
-}: {
-  labelledBy: string;
-  options: { value: string; label: string }[];
-  selected: string[];
-  onToggle: (value: string) => void;
-}) {
-  return (
-    <ul aria-labelledby={labelledBy} className="flex flex-wrap gap-2">
-      {options.map(({ value, label }) => {
-        const on = selected.includes(value);
-        return (
-          <li key={value}>
-            <button
-              type="button"
-              aria-pressed={on}
-              onClick={() => onToggle(value)}
-              className={cn(
-                "inline-flex h-11 items-center gap-2 rounded-full border border-border px-5 font-medium hover:border-primary hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground",
-                focusRing,
-              )}
-            >
-              {on && <Check aria-hidden className="-ml-1 size-4" />}
-              {label}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
 /**
  * Three-step setup after sign-up: favorite genres, moods and an optional yearly

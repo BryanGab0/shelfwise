@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { use } from "react";
 import { PageHeader } from "@/components/listing/page-header";
 import { PageShell } from "@/components/listing/page-shell";
+import { SettingsView } from "@/components/settings/settings-view";
 import { routing } from "@/i18n/routing";
 import { container } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,6 @@ export async function generateMetadata({
   return { title: t("metaTitle") };
 }
 
-/** Placeholder so the account menu link works in the prototype. */
 export default function SettingsPage({
   params,
 }: PageProps<"/[locale]/settings">) {
@@ -32,9 +32,7 @@ export default function SettingsPage({
     <PageShell>
       <PageHeader title={t("title")} hint={t("hint")} />
       <div className={cn(container, "pt-2")}>
-        <p className="max-w-xl rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-          {t("placeholder")}
-        </p>
+        <SettingsView />
       </div>
     </PageShell>
   );

@@ -102,6 +102,9 @@ export const users: User[] = [
  */
 export const viewerId = "u7";
 
+/** Address the simulated reader signs in with (magic link). */
+export const viewerEmail = "alex.rivera@example.com";
+
 export const viewerDefaultFollowing = ["u1", "u3", "u5", "u6"];
 
 export function getUser(id: string) {

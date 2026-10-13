@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
+import { setTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 function subscribe(onChange: () => void) {
@@ -20,15 +21,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   const t = useTranslations("Theme");
   const isDark = useSyncExternalStore(subscribe, getIsDark, () => false);
 
-  function toggle() {
-    const next = !isDark;
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {
-      // Storage can be unavailable (private mode); the toggle still works.
-    }
-  }
+  const toggle = () => setTheme(isDark ? "light" : "dark");
 
   return (
     <button
