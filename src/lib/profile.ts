@@ -11,18 +11,26 @@ function entryDate(entry: ShelfEntry) {
 
 /** The reader's three system shelves, most recent first. */
 export function getUserShelves(userId: string) {
+  return groupShelves(
+    shelfEntries
+      .filter((e) => e.userId === userId)
+      .flatMap((entry) => {
+        const book = books.find((b) => b.id === entry.bookId);
+        return book ? [{ book, entry }] : [];
+      }),
+  );
+}
+
+/** Splits shelved books into the three system shelves, most recent first. */
+export function groupShelves(items: ShelvedBook[]) {
   const shelves: Record<ShelfId, ShelvedBook[]> = {
     wantToRead: [],
     reading: [],
     read: [],
   };
-  shelfEntries
-    .filter((e) => e.userId === userId)
-    .sort((a, b) => entryDate(b).localeCompare(entryDate(a)))
-    .forEach((entry) => {
-      const book = books.find((b) => b.id === entry.bookId);
-      if (book) shelves[entry.shelf].push({ book, entry });
-    });
+  [...items]
+    .sort((a, b) => entryDate(b.entry).localeCompare(entryDate(a.entry)))
+    .forEach((item) => shelves[item.entry.shelf].push(item));
   return shelves;
 }
 
