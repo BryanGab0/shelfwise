@@ -1,6 +1,5 @@
-import type { Mood } from "@data/books";
 import { shelfEntries } from "@data/shelves";
-import type { User } from "@data/users";
+import { type Mood, type User } from "@/types";
 import { bayesianRating } from "@/lib/books";
 import { getReadingStats, type ShelvedBook } from "@/lib/profile";
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { viewerId } from "@data/users";
 import { use } from "react";
 import { FeedView } from "@/components/feed/feed-view";
 import { PageHeader } from "@/components/listing/page-header";
@@ -30,7 +31,7 @@ export default function FeedPage({ params }: PageProps<"/[locale]/feed">) {
     <PageShell>
       <PageHeader title={t("title")} hint={t("hint")} />
       <div className={cn(container, "pt-2")}>
-        <FeedView />
+        <FeedView viewerId={viewerId} />
       </div>
     </PageShell>
   );

@@ -3,12 +3,12 @@
 import { Check, UserPlus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import { viewerId } from "@data/users";
 import { setFollowing, useSession } from "@/lib/session";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 type ProfileConnectionsProps = {
+  viewerId: string;
   userId: string;
   name: string;
   booksRead: number;
@@ -25,6 +25,7 @@ type ProfileConnectionsProps = {
  */
 export function ProfileConnections({
   userId,
+  viewerId,
   name,
   booksRead,
   reviews,

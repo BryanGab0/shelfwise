@@ -4,7 +4,7 @@ import { toBlob } from "html-to-image";
 import { Download, Loader2, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import type { User } from "@data/users";
+import { type User } from "@/types";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import type { YearInBooks } from "@/lib/year-in-books";

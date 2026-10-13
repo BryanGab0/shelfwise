@@ -1,4 +1,4 @@
-import type { Book } from "@data/books";
+import { type Book } from "@/types";
 import { BookCard } from "@/components/book-card";
 import { cn } from "@/lib/utils";
 

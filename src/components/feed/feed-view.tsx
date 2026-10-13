@@ -3,7 +3,6 @@
 import { Rss } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { viewerId } from "@data/users";
 import { Link } from "@/i18n/navigation";
 import { getFeed, getSuggestedReaders, type ActivityGroup } from "@/lib/feed";
 import { useSession } from "@/lib/session";
@@ -22,7 +21,7 @@ const outlineButton =
   "inline-flex h-11 items-center justify-center rounded-full border border-border px-6 text-sm font-semibold hover:bg-muted";
 
 /** Feed for the simulated session: signed out, empty, or the activity list. */
-export function FeedView() {
+export function FeedView({ viewerId }: { viewerId: string }) {
   const session = useSession();
   // Stays on the empty state after the first follow, so the reader can pick
   // several people before moving on.
@@ -36,6 +35,7 @@ export function FeedView() {
     return (
       <EmptyFeed
         following={following}
+        viewerId={viewerId}
         onFollow={() => setPicking(true)}
         onDone={() => {
           setPicking(false);
@@ -47,10 +47,16 @@ export function FeedView() {
     );
   }
 
-  return <ActivityFeed following={following} />;
+  return <ActivityFeed following={following} viewerId={viewerId} />;
 }
 
-function ActivityFeed({ following }: { following: string[] }) {
+function ActivityFeed({
+  following,
+  viewerId,
+}: {
+  following: string[];
+  viewerId: string;
+}) {
   const t = useTranslations("Feed");
   const groups = useMemo(() => getFeed(following), [following]);
   // Kept from the first render so a followed reader doesn't vanish from the list.
@@ -214,10 +220,12 @@ function DayHeading({
 
 function EmptyFeed({
   following,
+  viewerId,
   onFollow,
   onDone,
 }: {
   following: string[];
+  viewerId: string;
   onFollow: () => void;
   onDone: () => void;
 }) {

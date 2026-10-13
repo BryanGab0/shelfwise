@@ -1,5 +1,6 @@
-import { books, type Book } from "@data/books";
-import { users, type User } from "@data/users";
+import { books } from "@data/books";
+import { users } from "@data/users";
+import { type Book, type User } from "@/types";
 import { bayesianRating } from "@/lib/books";
 
 /** Lowercase, accent-free text so "Márquez" matches "marquez". */

@@ -1,3 +1,4 @@
+import { getUser, viewerEmail, viewerId } from "@data/users";
 import type { Metadata } from "next";
 import { hasLocale, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -32,7 +33,7 @@ export default function SettingsPage({
     <PageShell>
       <PageHeader title={t("title")} hint={t("hint")} />
       <div className={cn(container, "pt-2")}>
-        <SettingsView />
+        <SettingsView viewer={getUser(viewerId)} email={viewerEmail} />
       </div>
     </PageShell>
   );

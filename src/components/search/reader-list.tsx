@@ -1,5 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
-import type { User } from "@data/users";
+import { type User } from "@/types";
 import { PlusBadge } from "@/components/plus-badge";
 import { UserAvatar } from "@/components/user-avatar";
 import { Link } from "@/i18n/navigation";

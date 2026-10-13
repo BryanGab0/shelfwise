@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { getUser, viewerId } from "@data/users";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -9,6 +10,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   const t = useTranslations();
+  const viewer = getUser(viewerId);
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className={cn(container, "flex h-16 items-center gap-8")}>
@@ -26,7 +28,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1">
           <SearchLink />
           <ThemeToggle className="rounded-full hover:bg-muted" />
-          <AccountMenu />
+          <AccountMenu viewer={viewer} />
         </div>
       </div>
     </header>

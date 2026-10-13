@@ -1,5 +1,6 @@
-import { books, type Book, type Genre } from "@data/books";
-import { shelfEntries, type ShelfEntry, type ShelfId } from "@data/shelves";
+import { books } from "@data/books";
+import { shelfEntries } from "@data/shelves";
+import { type Book, type Genre, type ShelfEntry, type ShelfId } from "@/types";
 import { ratingSteps } from "@/lib/books";
 
 export type ShelvedBook = { book: Book; entry: ShelfEntry };

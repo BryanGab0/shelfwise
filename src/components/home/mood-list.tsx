@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { moods, type Mood } from "@data/books";
+import { moods, type Mood } from "@/types";
 import { getBooksByMood } from "@/lib/books";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";

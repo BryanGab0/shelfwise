@@ -1,6 +1,6 @@
 import { BookDashed } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { User } from "@data/users";
+import { type User } from "@/types";
 import { container } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { firstName, type YearInBooks } from "@/lib/year-in-books";

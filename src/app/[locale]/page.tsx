@@ -1,3 +1,4 @@
+import { books } from "@data/books";
 import { hasLocale, useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -22,7 +23,7 @@ export default function HomePage({ params }: PageProps<"/[locale]">) {
     <>
       <SiteHeader />
       <main>
-        <Hero />
+        <Hero books={books} />
         <BookRail
           id="trending"
           title={t("trending")}

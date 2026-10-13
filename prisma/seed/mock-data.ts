@@ -3,9 +3,9 @@
 // "r1") so the query layer can be compared against the prototype; real rows
 // get cuids.
 
-import { books, genres, moods, type Pace as MockPace } from "@data/books";
+import { books } from "@data/books";
 import { reviews } from "@data/reviews";
-import { shelfEntries, type ShelfId } from "@data/shelves";
+import { shelfEntries } from "@data/shelves";
 import {
   users,
   viewerDefaultFollowing,
@@ -13,6 +13,7 @@ import {
   viewerId,
 } from "@data/users";
 
+import { genres, moods, type Pace as MockPace, type ShelfId } from "@/types";
 import {
   ActivityType,
   CoverSource,

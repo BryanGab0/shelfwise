@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import type { CSSProperties, ReactNode, Ref } from "react";
-import type { User } from "@data/users";
+import { type User } from "@/types";
 import { BookCover } from "@/components/book-cover";
 import { StarRating } from "@/components/star-rating";
 import { cn } from "@/lib/utils";

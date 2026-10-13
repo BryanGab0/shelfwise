@@ -1,15 +1,19 @@
+import type { Book } from "@/types";
 import { useTranslations } from "next-intl";
 import { CoverWall } from "@/components/cover-wall";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
-export function Hero() {
+export function Hero({ books }: { books: Book[] }) {
   const t = useTranslations("Home");
 
   return (
     <section className="relative isolate overflow-hidden">
-      <CoverWall className="top-1/2 left-[-10%] w-[180%] -translate-y-1/2 opacity-70 md:left-[25%] md:w-[110%] md:opacity-100" />
+      <CoverWall
+        books={books}
+        className="top-1/2 left-[-10%] w-[180%] -translate-y-1/2 opacity-70 md:left-[25%] md:w-[110%] md:opacity-100"
+      />
       <div
         aria-hidden
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/80 via-background/85 to-background md:bg-gradient-to-r md:from-background md:via-background/90 md:to-background/10"
