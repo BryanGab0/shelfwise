@@ -22,11 +22,11 @@ import {
   Shelf,
   type PrismaClient,
 } from "@/generated/prisma/client";
-import { getRatingDistribution } from "@/lib/books";
 import { collectEvents } from "@/lib/feed";
 import { slugify } from "@/lib/slug";
 
 import { assertOnlyMockReaders, MOCK_EMAIL_DOMAIN } from "./guard";
+import { mockRatingDistribution } from "./histogram";
 
 const shelves: Record<ShelfId, Shelf> = {
   wantToRead: Shelf.WANT_TO_READ,
@@ -133,7 +133,7 @@ export async function seedMockData(prisma: PrismaClient) {
           bookId: b.id,
           ratingsCount: b.ratingsCount,
           ratingSum: Math.round(b.averageRating * 2 * b.ratingsCount),
-          histogram: getRatingDistribution(b).map((step) => step.count),
+          histogram: mockRatingDistribution(b).map((step) => step.count),
           reviewsCount: reviews.filter((r) => r.bookId === b.id).length,
           shelvedCount: shelfEntries.filter((e) => e.bookId === b.id).length,
           moodCounts: Object.fromEntries(

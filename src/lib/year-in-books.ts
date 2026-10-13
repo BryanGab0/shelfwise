@@ -1,16 +1,8 @@
-import { books } from "@data/books";
-import { shelfEntries } from "@data/shelves";
 import { type Mood, type User } from "@/types";
-import { bayesianRating, catalogAverageOf } from "@/lib/books";
+import { bayesianRating } from "@/lib/books";
 import { getReadingStats, type ShelvedBook } from "@/lib/profile";
 
-/**
- * The prototype has no clock of its own: "today" is the newest date in the
- * mock shelves, so the current year and its months line up with the data.
- */
-export const prototypeToday = shelfEntries
-  .flatMap((e) => [e.addedAt, e.finishedAt ?? "", e.ratedAt ?? ""])
-  .reduce((max, d) => (d > max ? d : max), "");
+// Year in Books math. "Today" comes from src/server/queries/clock.ts.
 
 /** Current year and month for a "today" date (YYYY-MM-DD). */
 export function recapCalendar(today: string) {
@@ -23,15 +15,8 @@ export function recapCalendar(today: string) {
   };
 }
 
-export const { currentYear, monthsLeftInYear } = recapCalendar(prototypeToday);
-
 /** What the recap needs besides the reader's books. */
 export type RecapContext = { today: string; catalogAverage: number };
-
-const mockContext: RecapContext = {
-  today: prototypeToday,
-  catalogAverage: catalogAverageOf(books),
-};
 
 /** The recap speaks about the reader by first name. */
 export function firstName(user: User) {
@@ -43,7 +28,7 @@ function finishedYear({ entry }: ShelvedBook) {
 }
 
 /** Years with a Year in Books for this reader, newest first. */
-export function getRecapYears(read: ShelvedBook[], thisYear = currentYear) {
+export function getRecapYears(read: ShelvedBook[], thisYear: number) {
   const years = new Set([thisYear, ...read.map(finishedYear)]);
   return [...years].filter((y) => y <= thisYear).sort((a, b) => b - a);
 }
@@ -56,7 +41,7 @@ export function getYearInBooks(
   user: User,
   read: ShelvedBook[],
   year: number,
-  { today, catalogAverage }: RecapContext = mockContext,
+  { today, catalogAverage }: RecapContext,
 ) {
   const { currentYear, currentMonth } = recapCalendar(today);
   const stats = getReadingStats(read, year);

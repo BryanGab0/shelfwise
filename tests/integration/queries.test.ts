@@ -1,8 +1,4 @@
 import { books } from "@data/books";
-import {
-  getReviewsByUser as mockReviewsByUser,
-  getReviewsForBook as mockReviewsForBook,
-} from "@data/reviews";
 import { users, viewerId } from "@data/users";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -11,19 +7,10 @@ import { assertNotProductionEnv } from "../../prisma/seed/guard";
 import { seedMockData } from "../../prisma/seed/mock-data";
 import { genres, moods } from "@/types";
 import { ProfileVisibility, Shelf } from "@/generated/prisma/client";
-import * as mock from "@/lib/books";
-import { getUserShelves as mockUserShelves } from "@/lib/profile";
-import {
-  searchBooks as mockSearchBooks,
-  searchUsers as mockSearchUsers,
-} from "@/lib/search";
-import {
-  getRecapYears as mockRecapYears,
-  getYearInBooks as mockYearInBooks,
-  prototypeToday,
-} from "@/lib/year-in-books";
 import { db } from "@/server/db";
 import * as q from "@/server/queries";
+
+import * as mock from "./support/mock-selectors";
 
 // The query layer must return exactly what the prototype's mock selectors
 // return for the same data, so the pages look identical when they switch.
@@ -57,7 +44,7 @@ describe("book queries match the mock selectors", () => {
       mock.getTrendingBooks(books.length),
     );
     expect(await q.getTopRatedBooks(10)).toEqual(mock.getTopRatedBooks(10));
-    expect(await q.getCatalogAverage()).toBe(mock.catalogAverageOf(books));
+    expect(await q.getCatalogAverage()).toBe(mock.catalogAverage);
   });
 
   it("filters by genre and mood", async () => {
@@ -105,24 +92,24 @@ describe("reader queries match the mock data", () => {
   });
 
   it("returns shelves, reviews and the Year in Books", async () => {
-    expect(await q.getPrototypeToday()).toBe(prototypeToday);
+    expect(await q.getPrototypeToday()).toBe(mock.prototypeToday);
     for (const user of users) {
       const shelves = await q.getUserShelves(user.id);
-      expect(shelves).toEqual(mockUserShelves(user.id));
+      expect(shelves).toEqual(mock.getUserShelves(user.id));
       expect(await q.getReviewsByUser(user.id)).toEqual(
-        mockReviewsByUser(user.id),
+        mock.getReviewsByUser(user.id),
       );
       const years = await q.getRecapYears(shelves.read);
-      expect(years).toEqual(mockRecapYears(shelves.read));
+      expect(years).toEqual(mock.getRecapYears(shelves.read));
       for (const year of years) {
         expect(await q.getYearInBooks(user, shelves.read, year)).toEqual(
-          mockYearInBooks(user, shelves.read, year),
+          mock.getYearInBooks(user, shelves.read, year),
         );
       }
     }
     for (const book of books) {
       expect(await q.getReviewsForBook(book.id)).toEqual(
-        mockReviewsForBook(book.id),
+        mock.getReviewsForBook(book.id),
       );
     }
   }, 120_000);
@@ -142,8 +129,8 @@ describe("reader queries match the mock data", () => {
       "  ",
     ];
     for (const query of queries) {
-      expect(await q.searchBooks(query)).toEqual(mockSearchBooks(query));
-      expect(await q.searchUsers(query)).toEqual(mockSearchUsers(query));
+      expect(await q.searchBooks(query)).toEqual(mock.searchBooks(query));
+      expect(await q.searchUsers(query)).toEqual(mock.searchUsers(query));
     }
   }, 120_000);
 });
@@ -170,9 +157,9 @@ describe("input validation", () => {
 
 describe("visibility rules", () => {
   const reviewer = users.find(
-    (u) => u.id !== viewerId && mockReviewsByUser(u.id).length > 0,
+    (u) => u.id !== viewerId && mock.getReviewsByUser(u.id).length > 0,
   )!;
-  const review = mockReviewsByUser(reviewer.id)[0];
+  const review = mock.getReviewsByUser(reviewer.id)[0];
 
   beforeEach(async () => {
     await seedMockData(prisma);
@@ -240,10 +227,10 @@ describe("visibility rules", () => {
     });
     // The owner still sees everything.
     expect(await q.getUserShelves(reviewer.id, reviewer.id)).toEqual(
-      mockUserShelves(reviewer.id),
+      mock.getUserShelves(reviewer.id),
     );
     expect(await q.getReviewsByUser(reviewer.id, reviewer.id)).toEqual(
-      mockReviewsByUser(reviewer.id),
+      mock.getReviewsByUser(reviewer.id),
     );
   });
 
@@ -252,7 +239,7 @@ describe("visibility rules", () => {
       where: { userId: reviewer.id },
       data: { hiddenShelves: [Shelf.READ] },
     });
-    const expected = mockUserShelves(reviewer.id);
+    const expected = mock.getUserShelves(reviewer.id);
 
     expect(await q.getUserShelves(reviewer.id)).toEqual({
       ...expected,

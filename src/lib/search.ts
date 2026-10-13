@@ -1,7 +1,7 @@
-import { books } from "@data/books";
-import { users } from "@data/users";
 import { type Book, type User } from "@/types";
-import { bayesianRating, catalogAverageOf } from "@/lib/books";
+import { bayesianRating } from "@/lib/books";
+
+// Search ranking, run on the server by src/server/queries/search.ts.
 
 /** Lowercase, accent-free text so "Márquez" matches "marquez". */
 function normalize(text: string) {
@@ -23,16 +23,6 @@ function isbnDigits(query: string) {
  * the query must match. Title matches rank above author matches, and ties
  * fall back to the Bayesian rating.
  */
-export function searchBooks(query: string): Book[] {
-  return rankBooks(books, query, catalogAverageOf(books));
-}
-
-/** Readers whose name or username matches every word of the query. */
-export function searchUsers(query: string): User[] {
-  return rankUsers(users, query);
-}
-
-/** The search ranking of `searchBooks`, over the given catalog. */
 export function rankBooks(
   catalog: Book[],
   query: string,
@@ -78,7 +68,7 @@ export function rankBooks(
     .map(({ book }) => book);
 }
 
-/** The reader ranking of `searchUsers`, over the given readers. */
+/** Readers whose name or username matches every word of the query, most followed first. */
 export function rankUsers(readers: User[], query: string): User[] {
   const words = tokens(query);
   if (words.length === 0) return [];

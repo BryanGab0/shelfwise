@@ -1,5 +1,3 @@
-import { books } from "@data/books";
-import { shelfEntries } from "@data/shelves";
 import { type Book, type Genre, type ShelfEntry, type ShelfId } from "@/types";
 import { ratingSteps } from "@/lib/books";
 
@@ -7,18 +5,6 @@ export type ShelvedBook = { book: Book; entry: ShelfEntry };
 
 function entryDate(entry: ShelfEntry) {
   return entry.finishedAt ?? entry.addedAt;
-}
-
-/** The reader's three system shelves, most recent first. */
-export function getUserShelves(userId: string) {
-  return groupShelves(
-    shelfEntries
-      .filter((e) => e.userId === userId)
-      .flatMap((entry) => {
-        const book = books.find((b) => b.id === entry.bookId);
-        return book ? [{ book, entry }] : [];
-      }),
-  );
 }
 
 /** Splits shelved books into the three system shelves, most recent first. */
