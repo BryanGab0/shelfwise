@@ -1,6 +1,6 @@
-import { Lock, Sparkles } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { RatingHistogram } from "@/components/book/rating-histogram";
+import { PlusTeaser } from "@/components/plus-teaser";
 import { StarRating } from "@/components/star-rating";
 import type { getReadingStats } from "@/lib/profile";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,8 @@ type ReadingStatsProps = {
   stats: ReturnType<typeof getReadingStats>;
   goal: { year: number; target: number };
 };
+
+const plusFeatures = ["speed", "diversity", "rereads", "ranges"] as const;
 
 const card = "rounded-xl border border-border bg-card p-4 md:p-5";
 
@@ -34,7 +36,13 @@ export function ReadingStats({ stats, goal }: ReadingStatsProps) {
         <FavoriteGenres genres={stats.topGenres} />
         <RatingsGiven stats={stats} />
       </div>
-      <PlusTeaser />
+      <PlusTeaser
+        id="plus-stats-heading"
+        title={t("plusTitle")}
+        body={t("plusBody")}
+        soon={t("plusSoon")}
+        features={plusFeatures.map((id) => t(`plusFeatures.${id}`))}
+      />
     </div>
   );
 }
@@ -183,43 +191,5 @@ function RatingsGiven({ stats }: { stats: ReadingStatsProps["stats"] }) {
         </div>
       )}
     </section>
-  );
-}
-
-/** A quiet note about the Plus stats. It never hides or blocks free stats. */
-function PlusTeaser() {
-  const t = useTranslations("Profile");
-  const features = ["speed", "diversity", "rereads", "ranges"] as const;
-
-  return (
-    <aside
-      aria-labelledby="plus-stats-heading"
-      className="flex flex-col gap-3 rounded-xl border border-dashed border-border px-4 py-4 md:flex-row md:items-center md:gap-6 md:px-5"
-    >
-      <div className="md:max-w-sm">
-        <h3
-          id="plus-stats-heading"
-          className="flex flex-wrap items-center gap-2 text-sm font-semibold"
-        >
-          <Sparkles aria-hidden className="size-4 text-highlight" />
-          {t("plusTitle")}
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-            {t("plusSoon")}
-          </span>
-        </h3>
-        <p className="mt-1 text-xs text-muted-foreground">{t("plusBody")}</p>
-      </div>
-      <ul className="flex flex-wrap gap-2 md:ml-auto md:justify-end">
-        {features.map((id) => (
-          <li
-            key={id}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted/60 px-3 text-xs text-muted-foreground"
-          >
-            <Lock aria-hidden className="size-3" />
-            {t(`plusFeatures.${id}`)}
-          </li>
-        ))}
-      </ul>
-    </aside>
   );
 }

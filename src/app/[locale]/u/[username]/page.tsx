@@ -11,11 +11,13 @@ import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileReviews } from "@/components/profile/profile-reviews";
 import { ReadingStats } from "@/components/profile/reading-stats";
 import { ShelfPreview } from "@/components/profile/shelf-preview";
+import { YearInBooksLink } from "@/components/profile/year-in-books-link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
 import { getReadingStats, getUserShelves } from "@/lib/profile";
 import { container } from "@/lib/styles";
+import { currentYear, firstName } from "@/lib/year-in-books";
 
 /** Reviews shown on the profile; the full list gets its own page later. */
 const RECENT_REVIEWS = 5;
@@ -74,7 +76,19 @@ export default function ProfilePage({
           title={t("stats", { year: user.readingGoal.year })}
           hint={t("statsHint")}
         >
-          <ReadingStats stats={stats} goal={user.readingGoal} />
+          <div className="space-y-4">
+            <YearInBooksLink
+              username={user.username}
+              name={firstName(user)}
+              year={currentYear}
+              covers={shelves.read
+                .filter(({ entry }) =>
+                  entry.finishedAt?.startsWith(`${currentYear}-`),
+                )
+                .map(({ book }) => book)}
+            />
+            <ReadingStats stats={stats} goal={user.readingGoal} />
+          </div>
         </ProfileSection>
         <ProfileSection
           id="reviews"
