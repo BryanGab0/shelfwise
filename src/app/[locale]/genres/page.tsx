@@ -7,6 +7,7 @@ import { GenreList } from "@/components/home/genre-grid";
 import { PageHeader } from "@/components/listing/page-header";
 import { PageShell } from "@/components/listing/page-shell";
 import { routing } from "@/i18n/routing";
+import { getGenresWithBooks } from "@/lib/books";
 import { container } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ export default function GenresPage({ params }: PageProps<"/[locale]/genres">) {
     <PageShell>
       <PageHeader title={t("genresTitle")} hint={t("genresHint")} />
       <div className={cn(container, "pt-2")}>
-        <GenreList />
+        <GenreList genres={getGenresWithBooks()} />
       </div>
     </PageShell>
   );

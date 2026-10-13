@@ -79,7 +79,8 @@ describe("book queries match the mock selectors", () => {
       );
       expect(await q.getSimilarBooks(book)).toEqual(mock.getSimilarBooks(book));
     }
-  });
+    // Outside Next.js nothing is cached, so this makes many round trips.
+  }, 120_000);
 
   it("sorts any list by the Bayesian rating", async () => {
     const list = mock.getBooksByGenre("fantasy");
@@ -120,7 +121,7 @@ describe("reader queries match the mock data", () => {
         mockReviewsForBook(book.id),
       );
     }
-  });
+  }, 120_000);
 
   it("searches books and readers with the same ranking", async () => {
     const queries = [
@@ -140,7 +141,7 @@ describe("reader queries match the mock data", () => {
       expect(await q.searchBooks(query)).toEqual(mockSearchBooks(query));
       expect(await q.searchUsers(query)).toEqual(mockSearchUsers(query));
     }
-  });
+  }, 120_000);
 });
 
 describe("input validation", () => {

@@ -1,4 +1,4 @@
-import { genres, type Book, type Genre, type Mood } from "@/types";
+import { genres, moods, type Book, type Genre, type Mood } from "@/types";
 import { books } from "@data/books";
 
 // Number of ratings a book needs before its own average outweighs the
@@ -52,6 +52,12 @@ export function getBooksByMood(mood: Mood) {
 
 export function getBooksByGenre(genre: Genre) {
   return books.filter((b) => b.categories.includes(genre));
+}
+
+export function getMoodCounts() {
+  return Object.fromEntries(
+    moods.map((mood) => [mood, getBooksByMood(mood).length]),
+  ) as Partial<Record<Mood, number>>;
 }
 
 export function getGenresWithBooks() {
