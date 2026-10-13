@@ -47,6 +47,8 @@ describe("book queries match the mock selectors", () => {
     expect(await q.getAllBooks()).toEqual(books);
     expect(await q.getBookCount()).toBe(books.length);
     expect(await q.getBookSlugs()).toEqual(books.map((b) => b.slug));
+    const ids = [books[3].id, books[0].id, "missing"];
+    expect(await q.getBooksByIds(ids)).toEqual([books[0], books[3]]);
   });
 
   it("orders Trending and Top Rated the same way", async () => {

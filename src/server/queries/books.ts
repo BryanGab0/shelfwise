@@ -13,6 +13,7 @@ import { db } from "@/server/db";
 
 import {
   genreSchema,
+  idSchema,
   limitSchema,
   moodSchema,
   parseInput,
@@ -132,6 +133,19 @@ export async function getMoodCounts() {
   for (const book of books)
     for (const mood of book.moods) counts[mood] = (counts[mood] ?? 0) + 1;
   return counts;
+}
+
+/** Books with the given ids, in catalog order. */
+export async function getBooksByIds(ids: string[]): Promise<Book[]> {
+  "use cache";
+  const valid = ids.flatMap((id) => parseInput(idSchema, id) ?? []);
+  cacheTag("books", ...valid.map((id) => `book:${id}`));
+  const rows = await db.book.findMany({
+    where: { id: { in: valid } },
+    include: bookInclude,
+    orderBy: catalogOrder,
+  });
+  return rows.map(toBook);
 }
 
 export async function getBookBySlug(slug: string): Promise<Book | undefined> {
