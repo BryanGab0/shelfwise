@@ -2,10 +2,6 @@ import type { Metadata } from "next";
 import { hasLocale, useFormatter, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { use } from "react";
-import { books } from "@data/books";
-import { getReviewsForBook } from "@data/reviews";
-import { users } from "@data/users";
 import { type Book } from "@/types";
 import { BookHero, CoverGlow } from "@/components/book/book-hero";
 import { RatingBreakdown } from "@/components/book/rating-breakdown";
@@ -14,14 +10,22 @@ import { BookRail } from "@/components/home/book-rail";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
-import { getBookBySlug, getSimilarBooks } from "@/lib/books";
 import { Link } from "@/i18n/navigation";
 import { container, focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import {
+  getBookBySlug,
+  getBookSlugs,
+  getRatingDistribution,
+  getReviewsForBook,
+  getSimilarBooks,
+  getUsersByIds,
+} from "@/server/queries";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const slugs = await getBookSlugs();
   return routing.locales.flatMap((locale) =>
-    books.map((book) => ({ locale, slug: book.slug })),
+    slugs.map((slug) => ({ locale, slug })),
   );
 }
 
@@ -29,7 +33,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/book/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
-  const book = getBookBySlug(slug);
+  const book = await getBookBySlug(slug);
   if (!hasLocale(routing.locales, locale) || !book) notFound();
   const t = await getTranslations({ locale, namespace: "Book" });
 
@@ -42,14 +46,22 @@ export async function generateMetadata({
   };
 }
 
-export default function BookPage({
+export default async function BookPage({
   params,
 }: PageProps<"/[locale]/book/[slug]">) {
-  const { locale, slug } = use(params);
-  const book = getBookBySlug(slug);
+  const { locale, slug } = await params;
+  const book = await getBookBySlug(slug);
   if (!hasLocale(routing.locales, locale) || !book) notFound();
   setRequestLocale(locale);
-  const t = useTranslations("Book");
+  const [t, distribution, reviews, similar] = await Promise.all([
+    getTranslations("Book"),
+    getRatingDistribution(book),
+    getReviewsForBook(book.id),
+    getSimilarBooks(book),
+  ]);
+  const readers = await getUsersByIds([
+    ...new Set(reviews.map((r) => r.userId)),
+  ]);
 
   return (
     <>
@@ -74,17 +86,17 @@ export default function BookPage({
           </div>
           <aside className="space-y-10 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="rounded-xl border border-border bg-card p-5">
-              <RatingBreakdown book={book} />
+              <RatingBreakdown book={book} distribution={distribution} />
             </div>
             <BookDetails book={book} />
           </aside>
-          <ReviewList reviews={getReviewsForBook(book.id)} readers={users} />
+          <ReviewList reviews={reviews} readers={readers} />
         </div>
         <BookRail
           id="similar"
           title={t("similar")}
           hint={t("similarHint", { title: book.title })}
-          books={getSimilarBooks(book)}
+          books={similar}
         />
       </main>
       <SiteFooter />
