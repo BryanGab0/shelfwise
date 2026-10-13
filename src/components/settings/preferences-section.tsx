@@ -9,6 +9,7 @@ import {
 } from "@/lib/theme";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { InstallRow } from "./install-row";
 import { SettingsSection } from "./settings-section";
 import { fieldInput } from "./styles";
 
@@ -94,6 +95,8 @@ export function PreferencesSection() {
           {t("languageHint")}
         </p>
       </div>
+
+      <InstallRow />
     </SettingsSection>
   );
 }

@@ -68,6 +68,18 @@
     "genreDescription": "{genre} books on Shelfwise, best rated first.",
     "moodDescription": "{mood} books on Shelfwise, best rated first."
   },
+  "Offline": {
+    "metaTitle": "Offline · Shelfwise",
+    "title": "You are offline",
+    "body": "The lights are down while your connection is out. Pages you already opened may still work. Reconnect and we will pick up where you left off.",
+    "retry": "Try again"
+  },
+  "NotFound": {
+    "title": "This page is not on the shelf",
+    "body": "The link may be broken, or the page may have moved. Head back to the lobby and find your next read.",
+    "home": "Back to home",
+    "browse": "Browse trending"
+  },
   "Footer": {
     "tagline": "Your reading life, without the ads.",
     "navLabel": "Footer",
@@ -454,6 +466,9 @@
       "themeHint": "System follows the setting on your device. Changes apply right away.",
       "language": "Language",
       "english": "English",
+      "install": "Install app",
+      "installButton": "Install Shelfwise",
+      "installHint": "Add Shelfwise to your home screen or desktop to open it like an app.",
       "languageHint": "English is the only language for now. More are coming."
     },
     "privacy": {
