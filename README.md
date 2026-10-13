@@ -20,6 +20,8 @@ Inspired by Goodreads, StoryGraph and Letterboxd, with a cover-first, mobile-fir
 
 Requires Node.js 24.
 
+The pages read from a PostgreSQL database, so set it up first (see [Database](#database)).
+
 ```bash
 npm install
 npm run dev            # http://localhost:3000
@@ -31,7 +33,7 @@ npm run test:e2e       # end-to-end smoke tests (Playwright) against the build
 
 ### Database
 
-The pages still read the mock data in `/data`; the database is being introduced step by step. It runs on PostgreSQL through Prisma. Set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` in `.env` to a development database (a Neon branch or a local PostgreSQL), then:
+The pages read from PostgreSQL through Prisma, filled with the mock data in `/data`. Set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` in `.env` to a development database (a Neon branch or a local PostgreSQL), then:
 
 ```bash
 npm run db:migrate         # apply the migrations
