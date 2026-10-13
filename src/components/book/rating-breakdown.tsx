@@ -1,11 +1,16 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { type Book } from "@/types";
 import { StarRating } from "@/components/star-rating";
-import { getRatingDistribution } from "@/lib/books";
 import { RatingHistogram } from "./rating-histogram";
 
 /** Average rating plus a half-star histogram, from 0.5 to 5 stars. */
-export function RatingBreakdown({ book }: { book: Book }) {
+export function RatingBreakdown({
+  book,
+  distribution,
+}: {
+  book: Book;
+  distribution: { rating: number; count: number }[];
+}) {
   const t = useTranslations("Book");
   const format = useFormatter();
 
@@ -35,7 +40,7 @@ export function RatingBreakdown({ book }: { book: Book }) {
           </p>
         </div>
         <div className="min-w-0 flex-1">
-          <RatingHistogram distribution={getRatingDistribution(book)} />
+          <RatingHistogram distribution={distribution} />
         </div>
       </div>
     </section>
