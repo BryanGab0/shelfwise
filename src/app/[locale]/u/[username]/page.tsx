@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { hasLocale, useTranslations } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { use } from "react";
-import { getReviewsByUser } from "@data/reviews";
-import { books } from "@data/books";
-import { getUserByUsername, users, viewerId } from "@data/users";
+import { viewerId } from "@data/users";
 import { SectionHeading } from "@/components/home/section-heading";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileReviews } from "@/components/profile/profile-reviews";
@@ -16,14 +13,24 @@ import { YearInBooksLink } from "@/components/profile/year-in-books-link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
-import { getReadingStats, getUserShelves } from "@/lib/profile";
+import { getReadingStats } from "@/lib/profile";
 import { container } from "@/lib/styles";
-import { currentYear, firstName } from "@/lib/year-in-books";
+import { firstName } from "@/lib/year-in-books";
+import {
+  getAllUsers,
+  getBooksByIds,
+  getProfile,
+  getRecapCalendar,
+  getReviewsByUser,
+  getUserByUsername,
+  getUserShelves,
+} from "@/server/queries";
 
 /** Reviews shown on the profile; the full list gets its own page later. */
 const RECENT_REVIEWS = 5;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const users = await getAllUsers();
   return routing.locales.flatMap((locale) =>
     users.map((user) => ({ locale, username: user.username })),
   );
@@ -33,7 +40,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/u/[username]">): Promise<Metadata> {
   const { locale, username } = await params;
-  const user = getUserByUsername(decodeURIComponent(username));
+  const user = await getUserByUsername(decodeURIComponent(username));
   if (!hasLocale(routing.locales, locale) || !user) notFound();
   const t = await getTranslations({ locale, namespace: "Profile" });
 
@@ -43,29 +50,50 @@ export async function generateMetadata({
   };
 }
 
-export default function ProfilePage({
+export default async function ProfilePage({
   params,
 }: PageProps<"/[locale]/u/[username]">) {
-  const { locale, username } = use(params);
-  const user = getUserByUsername(decodeURIComponent(username));
+  const { locale, username } = await params;
+  const user = await getUserByUsername(decodeURIComponent(username));
   if (!hasLocale(routing.locales, locale) || !user) notFound();
   setRequestLocale(locale);
-  const t = useTranslations("Profile");
 
-  const shelves = getUserShelves(user.id);
+  // Pages render for a signed-out visitor until real sign-in exists, so a
+  // private profile shows only its header.
+  const [t, profile, shelves, reviews, { currentYear }] = await Promise.all([
+    getTranslations("Profile"),
+    getProfile(user.id),
+    getUserShelves(user.id),
+    getReviewsByUser(user.id),
+    getRecapCalendar(),
+  ]);
   const stats = getReadingStats(shelves.read, user.readingGoal.year);
-  const reviews = getReviewsByUser(user.id);
+  const recentReviews = reviews.slice(0, RECENT_REVIEWS);
+  const reviewedBooks = await getBooksByIds(recentReviews.map((r) => r.bookId));
+  const header = (
+    <ProfileHeader
+      user={user}
+      booksRead={shelves.read.length}
+      reviews={reviews.length}
+      viewerId={viewerId}
+    />
+  );
+
+  if (!profile?.access.canSeeContent) {
+    return (
+      <>
+        <SiteHeader />
+        <main className="relative isolate">{header}</main>
+        <SiteFooter />
+      </>
+    );
+  }
 
   return (
     <>
       <SiteHeader />
       <main className="relative isolate">
-        <ProfileHeader
-          user={user}
-          booksRead={shelves.read.length}
-          reviews={reviews.length}
-          viewerId={viewerId}
-        />
+        {header}
         <ProfileSection
           id="shelves"
           title={t("shelves")}
@@ -98,9 +126,9 @@ export default function ProfilePage({
           hint={t("recentReviewsHint", { name: user.displayName })}
         >
           <ProfileReviews
-            reviews={reviews.slice(0, RECENT_REVIEWS)}
+            reviews={recentReviews}
             name={user.displayName}
-            books={books}
+            books={reviewedBooks}
           />
         </ProfileSection>
       </main>
