@@ -1,21 +1,24 @@
 import { useTranslations } from "next-intl";
-import { genres } from "@/types";
+import type { Book, Genre } from "@/types";
 import { BookGrid } from "@/components/listing/book-grid";
 import { Link } from "@/i18n/navigation";
-import { getGenresWithBooks, getTrendingBooks } from "@/lib/books";
 import { focusRing } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 /** Genres and trending books, shown for an empty field or a search with no hits. */
 export function SearchSuggestions({
   heading,
+  genres,
+  trending,
   className,
 }: {
   heading: string;
+  /** Genres that have books, in taxonomy order. */
+  genres: Genre[];
+  trending: Book[];
   className?: string;
 }) {
   const t = useTranslations();
-  const available = new Set(getGenresWithBooks().map((g) => g.genre));
 
   return (
     <div className={cn("mt-10", className)}>
@@ -30,21 +33,19 @@ export function SearchSuggestions({
           {t("Home.byGenre")}
         </p>
         <ul className="flex flex-wrap gap-2">
-          {genres
-            .filter((genre) => available.has(genre))
-            .map((genre) => (
-              <li key={genre}>
-                <Link
-                  href={`/genre/${genre}`}
-                  className={cn(
-                    "inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-medium hover:border-primary",
-                    focusRing,
-                  )}
-                >
-                  {t(`Genres.${genre}`)}
-                </Link>
-              </li>
-            ))}
+          {genres.map((genre) => (
+            <li key={genre}>
+              <Link
+                href={`/genre/${genre}`}
+                className={cn(
+                  "inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-medium hover:border-primary",
+                  focusRing,
+                )}
+              >
+                {t(`Genres.${genre}`)}
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -55,7 +56,7 @@ export function SearchSuggestions({
         >
           {t("Home.trending")}
         </h2>
-        <BookGrid books={getTrendingBooks(10)} ranked />
+        <BookGrid books={trending} ranked />
       </section>
     </div>
   );
